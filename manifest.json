@@ -1,0 +1,9 @@
+{
+  "name": "영어 과외 대시보드",
+  "short_name": "영어 대시보드",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f5f7fb",
+  "theme_color": "#f5f7fb",
+  "lang": "ko"
+}
