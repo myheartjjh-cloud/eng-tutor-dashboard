@@ -437,7 +437,7 @@
   .word-head {
     display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap;
   }
-  .word-title-group { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .word-title-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .word-en { font-size: 17px; font-weight: 800; color: var(--text); letter-spacing: -0.01em; }
   .word-ko { font-size: 14.5px; font-weight: 600; color: var(--text-secondary); }
   .word-origin {
@@ -445,12 +445,34 @@
     margin-top: 2px;
   }
 
+  .btn-tts {
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    border: 1px solid var(--border); background: var(--surface-subtle); color: var(--text-secondary);
+    border-radius: 8px; padding: 4px 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+    transition: background 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out;
+    min-height: 28px; flex-shrink: 0;
+  }
+  .btn-tts:hover { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-hover); }
+  .btn-tts.speaking {
+    background: var(--accent); border-color: var(--accent); color: #fff;
+  }
+  .btn-tts-icon {
+    width: 30px; height: 30px; padding: 0; border-radius: 50%;
+  }
+
   .example-block {
     padding: 11px 14px; border-radius: 10px; background: var(--surface-subtle);
     border: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px;
   }
-  .ex-en { font-size: 14.5px; font-weight: 500; color: var(--text); line-height: 1.52; }
+  .ex-top {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+  }
+  .ex-en { font-size: 14.5px; font-weight: 500; color: var(--text); line-height: 1.52; flex: 1; }
   .ex-ko { font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .quote-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px;
+  }
+  .quote-head .q-meta { margin-bottom: 0; }
   .hl-word {
     background: #dbeafe; color: #1e3a8a; font-weight: 700;
     padding: 1px 4px; border-radius: 4px;
@@ -555,6 +577,7 @@
   const API_URL = 'https://script.google.com/macros/s/AKfycbwjRI6Hpey0bvmWxsYiJPk0qJxgpKSdMhtNmol8D0UZOFIx31v7XhMB_a39OPs_Ry8/exec';
   const CACHE_KEY = 'eng_tutor_dash_cache_v6';
   const STAR_KEY = 'eng_tutor_starred_notes_v1';
+  const TTS_RATE_KEY = 'eng_tutor_tts_rate_v1';
 
   const ICONS = {
     home: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>',
@@ -569,6 +592,8 @@
     starFill: '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
     eyeOff: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>',
     eye: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',
+    volume: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
+    stop: '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>',
   };
 
   function initialPageFromHash() {
@@ -597,7 +622,110 @@
     hideMeaning: false,           // 셀프 암기 모드 (뜻·예문해석 가리기)
     revealedWords: {},            // 셀프 암기 모드에서 탭하여 공개한 단어
     showAllDayWords: false,
+    ttsRate: Number(localStorage.getItem(TTS_RATE_KEY) || '0.95') || 0.95,
+    speakingId: null,
   };
+
+  let ttsVoices = [];
+  let ttsRegistry = {};
+  function regTts(id, text) {
+    ttsRegistry[id] = text;
+    return id;
+  }
+  function loadTtsVoices() {
+    if (!('speechSynthesis' in window)) return;
+    ttsVoices = window.speechSynthesis.getVoices() || [];
+  }
+  if ('speechSynthesis' in window) {
+    loadTtsVoices();
+    window.speechSynthesis.onvoiceschanged = loadTtsVoices;
+  }
+
+  function pickEnglishVoice() {
+    if (!ttsVoices.length) loadTtsVoices();
+    const preferred = [
+      v => /en-US/i.test(v.lang) && /Google US English|Aria|Jenny|Samantha|Natural/i.test(v.name),
+      v => /en-US/i.test(v.lang),
+      v => /^en/i.test(v.lang),
+    ];
+    for (let i = 0; i < preferred.length; i++) {
+      const found = ttsVoices.find(preferred[i]);
+      if (found) return found;
+    }
+    return null;
+  }
+
+  function cleanTtsText(raw) {
+    return String(raw || '')
+      .replace(/^\([^)]*[가-힣][^)]*\)\s*/g, '')
+      .replace(/[“”]/g, '')
+      .replace(/—/g, ', ')
+      .trim();
+  }
+
+  function updateTtsButtonStates() {
+    document.querySelectorAll('[data-tts-id]').forEach(btn => {
+      const id = btn.getAttribute('data-tts-id');
+      const isNow = state.speakingId === id;
+      btn.classList.toggle('speaking', isNow);
+      const isIconOnly = btn.classList.contains('btn-tts-icon');
+      btn.innerHTML = isNow
+        ? (isIconOnly ? ICONS.stop : ICONS.stop + '<span>중지</span>')
+        : (isIconOnly ? ICONS.volume : ICONS.volume + '<span>' + (btn.getAttribute('data-tts-label') || '듣기') + '</span>');
+    });
+  }
+
+  function speakById(id, ev) {
+    speakText(id, ttsRegistry[id] || '', ev);
+  }
+
+  function speakText(id, text, ev) {
+    if (ev) ev.stopPropagation();
+    if (!('speechSynthesis' in window)) {
+      showToast('이 브라우저에서는 음성 읽기(TTS)를 지원하지 않습니다');
+      return;
+    }
+    const synth = window.speechSynthesis;
+    if (state.speakingId === id && synth.speaking) {
+      synth.cancel();
+      state.speakingId = null;
+      updateTtsButtonStates();
+      return;
+    }
+    const clean = cleanTtsText(text);
+    if (!clean) return;
+
+    synth.cancel();
+    const utter = new SpeechSynthesisUtterance(clean);
+    utter.lang = 'en-US';
+    utter.rate = state.ttsRate;
+    const voice = pickEnglishVoice();
+    if (voice) utter.voice = voice;
+
+    state.speakingId = id;
+    updateTtsButtonStates();
+
+    utter.onend = () => {
+      if (state.speakingId === id) {
+        state.speakingId = null;
+        updateTtsButtonStates();
+      }
+    };
+    utter.onerror = () => {
+      if (state.speakingId === id) {
+        state.speakingId = null;
+        updateTtsButtonStates();
+      }
+    };
+    synth.speak(utter);
+  }
+
+  function toggleTtsRate() {
+    state.ttsRate = state.ttsRate <= 0.82 ? 0.95 : 0.78;
+    try { localStorage.setItem(TTS_RATE_KEY, String(state.ttsRate)); } catch (e) {}
+    showToast(state.ttsRate <= 0.82 ? '읽기 속도: 천천히 (0.8×)' : '읽기 속도: 보통 (1.0×)');
+    render();
+  }
 
   let toastTimer = null;
 
@@ -1333,7 +1461,10 @@
         + '  </div>'
         + '</div>'
         + (n.sentence
-          ? '<div class="sentence-quote"><span class="q-meta">해석이 어려웠던 실제 문장</span><span class="q-text">“' + esc(n.sentence) + '”</span></div>'
+          ? '<div class="sentence-quote"><div class="quote-head"><span class="q-meta">해석이 어려웠던 실제 문장</span>'
+            + '<button class="btn-tts ' + (state.speakingId === 'note_' + nid ? 'speaking' : '') + '" data-tts-id="' + esc(regTts('note_' + nid, n.sentence)) + '" data-tts-label="문장 듣기" onclick="speakById(\'' + escJs('note_' + nid) + '\', event)">'
+            + (state.speakingId === 'note_' + nid ? ICONS.stop + '<span>중지</span>' : ICONS.volume + '<span>문장 듣기</span>')
+            + '</button></div><span class="q-text">“' + esc(n.sentence) + '”</span></div>'
           : '')
         + '<div class="kv-list">'
         + '  <div class="kv-row"><span class="kv-key">어려운 포인트</span><span class="kv-val">' + esc(n.reason) + '</span></div>'
@@ -1368,9 +1499,13 @@
       + '<div class="search-wrap">' + ICONS.search
       + '  <input class="search-input" type="search" placeholder="단어, 뜻, 예문, 지문 주제 검색..." value="' + esc(state.search) + '" oninput="state.search=this.value; renderWordList()">'
       + '</div>'
+      + '<div style="display:flex;gap:6px;flex-wrap:wrap;">'
+      + '<button class="btn-ghost ' + (state.ttsRate <= 0.82 ? 'active-toggle' : '') + '" onclick="toggleTtsRate()">'
+      + ICONS.volume + '<span>' + (state.ttsRate <= 0.82 ? '천천히 0.8×' : '보통 1.0×') + '</span></button>'
       + '<button class="btn-ghost ' + (state.hideMeaning ? 'active-toggle' : '') + '" onclick="toggleHideMeaning()">'
       + (state.hideMeaning ? ICONS.eye : ICONS.eyeOff)
-      + '<span>' + (state.hideMeaning ? '뜻 모두 보이기' : '뜻 가리기 (암기 테스트)') + '</span></button>'
+      + '<span>' + (state.hideMeaning ? '뜻 모두 보이기' : '뜻 가리기') + '</span></button>'
+      + '</div>'
       + '</div>';
 
     if (state.wordMode === 'all') {
@@ -1454,10 +1589,17 @@
     originParts.push('모름 ' + w.wrongCount + '회');
     if (w.nextReview) originParts.push('다음 복습 ' + w.nextReview.slice(5));
 
+    const wTtsId = regTts('w_' + wk, w.word);
+    const sTtsId = regTts('s_' + wk, w.example || '');
+    const isWSpeak = state.speakingId === wTtsId;
+    const isSSpeak = state.speakingId === sTtsId;
+
     let out = '<article class="word-card ' + (state.hideMeaning ? 'quiz-interactive' : '') + '"'
       + (state.hideMeaning ? ' onclick="toggleRevealWord(\'' + escJs(wk) + '\')"' : '') + '>'
       + '<div class="word-head">'
       + '  <div class="word-title-group">'
+      + '    <button class="btn-tts btn-tts-icon ' + (isWSpeak ? 'speaking' : '') + '" data-tts-id="' + esc(wTtsId) + '" onclick="speakById(\'' + escJs(wTtsId) + '\', event)" aria-label="' + esc(w.word) + ' 발음 듣기" title="단어 발음 듣기">'
+      + (isWSpeak ? ICONS.stop : ICONS.volume) + '</button>'
       + '    <span class="word-en">' + esc(w.word) + '</span>'
       + '    <span class="word-ko ' + (isMasked ? 'masked-text' : '') + '">' + esc(w.meaning) + '</span>'
       + (isMasked ? '<span class="peek-hint">탭해서 뜻 확인</span>' : '')
@@ -1467,7 +1609,11 @@
 
     if (w.example) {
       out += '<div class="example-block">'
-        + '<div class="ex-en">' + highlightExample(w.example, w.word) + '</div>'
+        + '<div class="ex-top">'
+        + '  <div class="ex-en">' + highlightExample(w.example, w.word) + '</div>'
+        + '  <button class="btn-tts ' + (isSSpeak ? 'speaking' : '') + '" data-tts-id="' + esc(sTtsId) + '" data-tts-label="문장 듣기" onclick="speakById(\'' + escJs(sTtsId) + '\', event)" aria-label="문장 듣기">'
+        + (isSSpeak ? ICONS.stop + '<span>중지</span>' : ICONS.volume + '<span>문장 듣기</span>') + '</button>'
+        + '</div>'
         + (w.exampleKo ? '<div class="ex-ko ' + (isMasked ? 'masked-text' : '') + '">' + esc(w.exampleKo) + '</div>' : '')
         + '</div>';
     }
