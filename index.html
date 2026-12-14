@@ -2,324 +2,1348 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="영어 대시보드">
-<meta name="theme-color" content="#f5f7fb">
+<meta name="theme-color" content="#f8fafc">
 <link rel="manifest" href="./manifest.json">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232563eb'/><text x='50' y='67' font-size='54' text-anchor='middle'>📚</text></svg>">
-<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232563eb'/><text x='50' y='67' font-size='54' text-anchor='middle'>📚</text></svg>">
-<title>📚 영어 과외 대시보드</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232563eb'/><path d='M28 32h18a8 8 0 0 1 8 8v32a6 6 0 0 0-6-6H28V32zm44 0H54a8 8 0 0 0-8 8v32a6 6 0 0 1 6-6h20V32z' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232563eb'/><path d='M28 32h18a8 8 0 0 1 8 8v32a6 6 0 0 0-6-6H28V32zm44 0H54a8 8 0 0 0-8 8v32a6 6 0 0 1 6-6h20V32z' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<title>영어 과외 대시보드</title>
 <style>
   :root {
-    --bg: #f5f7fb;
-    --card: #ffffff;
-    --text: #18202c;
-    --muted: #64748b;
+    --bg: #f8fafc;
+    --sidebar: #f1f5f9;
+    --surface: #ffffff;
+    --surface-subtle: #f8fafc;
+    --text: #0f172a;
+    --text-secondary: #334155;
+    --muted: #475569;
     --border: #e2e8f0;
+    --border-strong: #cbd5e1;
     --accent: #2563eb;
+    --accent-hover: #1d4ed8;
     --accent-soft: #eff6ff;
-    --red: #dc2626;
-    --red-soft: #fef2f2;
-    --red-border: #fecaca;
-    --amber: #d97706;
-    --amber-soft: #fffbeb;
-    --amber-border: #fde68a;
-    --green: #16a34a;
-    --green-soft: #f0fdf4;
-    --green-border: #bbf7d0;
+    --accent-border: #bfdbfe;
+
+    --err-text: #b91c1c;
+    --err-bg: #fef2f2;
+    --err-border: #fecaca;
+    --warn-text: #92400e;
+    --warn-bg: #fffbeb;
+    --warn-border: #fde68a;
+    --ok-text: #166534;
+    --ok-bg: #f0fdf4;
+    --ok-border: #bbf7d0;
+
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+
+    --nav-w: 224px;
+    --bottom-h: 64px;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  ::selection {
+    background: #dbeafe;
+    color: #1e3a8a;
+  }
+
+  html, body {
+    height: 100%;
     background: var(--bg);
     color: var(--text);
-    line-height: 1.48;
-    padding: env(safe-area-inset-top) 0 calc(48px + env(safe-area-inset-bottom));
+    font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
   }
-  .wrap { max-width: 540px; margin: 0 auto; padding: 14px; }
-  header {
-    display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 12px;
+
+  button, input {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
   }
-  header h1 { font-size: 19px; font-weight: 800; letter-spacing: -0.3px; }
-  .meta { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
-  .btn-icon {
-    border: 1px solid var(--border); background: var(--card); color: var(--text);
-    border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+
+  button:focus-visible, input:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
-  .btn-icon:active { transform: scale(0.97); }
-  .btn-icon.spinning { opacity: 0.6; pointer-events: none; }
-  .kpi-grid {
-    display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px;
+
+  .num {
+    font-variant-numeric: tabular-nums;
   }
-  .kpi {
-    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-    padding: 13px 14px;
+
+  /* ───── App Shell Layout ───── */
+  .shell {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
   }
-  .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-  .kpi-val { font-size: 21px; font-weight: 800; letter-spacing: -0.4px; }
-  .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
-  .card {
-    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-    padding: 14px; margin-bottom: 12px;
+
+  /* Desktop Left Sidebar */
+  .sidebar {
+    display: none;
   }
-  .card-head {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; flex-wrap: wrap;
+
+  /* Mobile Top Header */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(248, 250, 252, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
   }
-  .card-title { font-size: 15px; font-weight: 800; letter-spacing: -0.2px; }
-  .month-nav { display: flex; align-items: center; gap: 8px; }
-  .month-label { font-size: 14px; font-weight: 700; min-width: 82px; text-align: center; }
-  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
-  .cal-dow { font-size: 11px; font-weight: 700; color: var(--muted); padding: 4px 0; }
-  .cal-dow.sun { color: #ef4444; }
-  .cal-cell {
-    aspect-ratio: 1 / 1.05; border-radius: 10px; padding: 4px 2px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    font-size: 12px; cursor: pointer; border: 1.5px solid transparent; transition: background .15s;
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text);
   }
-  .cal-cell.empty { cursor: default; }
-  .cal-cell.today { border-color: var(--accent); background: var(--accent-soft); }
-  .cal-cell.selected { border-color: var(--text); background: #eef2ff; }
-  .cal-day { font-weight: 600; font-size: 12px; }
-  .cal-mark { font-size: 13px; margin-top: 1px; height: 18px; }
-  .legend {
-    display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; color: var(--muted);
-    margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border);
+
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
   }
-  .detail-box {
-    margin-top: 10px; padding: 12px; border-radius: 12px; background: #f8fafc;
-    border: 1px solid var(--border); font-size: 13px;
+
+  .sync-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
   }
-  .detail-date { font-weight: 700; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .detail-row { margin-top: 4px; color: #334155; }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-secondary);
+    border-radius: var(--radius-sm);
+    padding: 6px 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 160ms ease-out, border-color 160ms ease-out;
+    min-height: 34px;
+  }
+
+  .btn-ghost:hover {
+    background: var(--surface-subtle);
+    border-color: var(--border-strong);
+  }
+
+  .btn-ghost:active {
+    transform: scale(0.98);
+  }
+
+  .btn-ghost.spinning {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  .btn-ghost.spinning svg {
+    animation: spin 0.9s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* Main Content Area */
+  .main {
+    flex: 1;
+    width: 100%;
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 20px 16px calc(var(--bottom-h) + 28px + env(safe-area-inset-bottom));
+  }
+
+  .page-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .page-title {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: var(--text);
+    line-height: 1.25;
+  }
+
+  .page-sub {
+    font-size: 13.5px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* Mobile Bottom Navigation */
+  .bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+  }
+
+  .nav-btn {
+    position: relative;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 6px 4px;
+    border-radius: 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 160ms ease-out, background 160ms ease-out;
+  }
+
+  .nav-btn:hover {
+    color: var(--text);
+  }
+
+  .nav-btn.active {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .nav-badge {
+    position: absolute;
+    top: 2px;
+    right: calc(50% - 22px);
+    min-width: 17px;
+    height: 17px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--err-text);
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+
+  .nav-badge.info {
+    background: var(--accent);
+  }
+
+  /* Desktop Breakpoint */
+  @media (min-width: 860px) {
+    .shell {
+      flex-direction: row;
+    }
+
+    .topbar, .bottom-nav {
+      display: none;
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      width: var(--nav-w);
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100dvh;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+    }
+
+    .sidebar-brand {
+      padding: 4px 10px 22px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .side-btn {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 160ms ease-out, color 160ms ease-out;
+    }
+
+    .side-btn-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .side-btn:hover {
+      background: rgba(15, 23, 42, 0.05);
+      color: var(--text);
+    }
+
+    .side-btn.active {
+      background: var(--surface);
+      color: var(--accent);
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .side-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--err-bg);
+      color: var(--err-text);
+    }
+
+    .side-pill.neutral {
+      background: #e2e8f0;
+      color: var(--text-secondary);
+    }
+
+    .sidebar-foot {
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .sidebar-foot .btn-ghost {
+      width: 100%;
+      justify-content: center;
+    }
+
+    .main {
+      padding: 32px 36px 56px;
+      max-width: 920px;
+    }
+  }
+
+  /* ───── Surface & Section Primitives ───── */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .stack-lg {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .stack-md {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+
+  .sec-title {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--text);
+  }
+
+  .link-btn {
+    border: none;
+    background: transparent;
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 4px 2px;
+  }
+
+  .link-btn:hover {
+    color: var(--accent-hover);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* ───── Summary Metric Strip (Single Unified Panel) ───── */
+  .metric-strip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .metric-cell {
+    padding: 16px 18px;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .metric-cell:nth-child(2n) {
+    border-right: none;
+  }
+
+  .metric-cell:nth-last-child(-n+2) {
+    border-bottom: none;
+  }
+
+  @media (min-width: 640px) {
+    .metric-strip {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .metric-cell {
+      border-bottom: none;
+      border-right: 1px solid var(--border);
+    }
+    .metric-cell:nth-child(2n) {
+      border-right: 1px solid var(--border);
+    }
+    .metric-cell:last-child {
+      border-right: none;
+    }
+  }
+
+  .metric-cell.clickable {
+    cursor: pointer;
+    transition: background 150ms ease-out;
+  }
+
+  .metric-cell.clickable:hover {
+    background: var(--surface-subtle);
+  }
+
+  .metric-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .metric-val {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  .metric-val.accent { color: var(--accent); }
+  .metric-val.danger { color: var(--err-text); }
+  .metric-val.ok { color: var(--ok-text); }
+
+  .metric-sub {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* ───── Semantic Badges & Dots ───── */
   .badge {
-    display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap;
-  }
-  .b-complete { background: #dcfce7; color: #166534; }
-  .b-partial { background: #fef3c7; color: #92400e; }
-  .b-none { background: #e2e8f0; color: #475569; }
-  .b-high { background: #dbeafe; color: #1d4ed8; }
-  .b-mid { background: #fef3c7; color: #b45309; }
-  .b-low { background: #fee2e2; color: #b91c1c; }
-  .b-err { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
-  .b-exp { background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; }
-  .b-pass { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
-  .b-focus { background: var(--red-soft); color: var(--red); border: 1px solid var(--red-border); }
-  .b-checking { background: var(--amber-soft); color: #b45309; border: 1px solid var(--amber-border); }
-  .b-resolved { background: var(--green-soft); color: #15803d; border: 1px solid var(--green-border); }
-  .b-schedule { background: var(--accent-soft); color: #1d4ed8; border: 1px solid #bfdbfe; }
-  .sub-sec { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border); }
-  .sub-title { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
-  .chip-wrap { display: flex; flex-wrap: wrap; gap: 5px; }
-  .chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 8px; font-size: 11px; font-weight: 600; }
-  .word-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 6px; }
-  .word-mini { background: #fff; border: 1px solid var(--border); border-radius: 9px; padding: 6px 8px; font-size: 12px; }
-  .word-mini b { display: block; font-size: 12.5px; color: var(--text); }
-  .word-mini span { font-size: 11px; color: var(--muted); }
-  .toggle-btn {
-    border: 1px solid var(--border); background: #fff; color: var(--accent);
-    border-radius: 8px; padding: 3px 8px; font-size: 11px; font-weight: 700; cursor: pointer;
-  }
-  .info-box {
-    background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a;
-    border-radius: 10px; padding: 9px 11px; font-size: 11.5px; margin-bottom: 10px; line-height: 1.52;
-  }
-
-  /* 오답 분석 & 해결 로드맵 */
-  .summary-strip {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 11px;
-  }
-  .strip-cell {
-    border-radius: 11px; padding: 8px 6px; text-align: center; border: 1px solid var(--border); background: #f8fafc;
-  }
-  .strip-cell.focus { background: var(--red-soft); border-color: var(--red-border); color: #991b1b; }
-  .strip-cell.checking { background: var(--amber-soft); border-color: var(--amber-border); color: #92400e; }
-  .strip-cell.resolved { background: var(--green-soft); border-color: var(--green-border); color: #166534; }
-  .strip-num { font-size: 17px; font-weight: 800; line-height: 1.2; }
-  .strip-lbl { font-size: 11px; font-weight: 600; margin-top: 2px; }
-
-  .pat-card {
-    border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; margin-bottom: 9px;
-    background: #fff; transition: border-color .15s, box-shadow .15s;
-  }
-  .pat-card.focus { border-left: 4px solid var(--red); }
-  .pat-card.checking { border-left: 4px solid var(--amber); }
-  .pat-card.resolved { border-left: 4px solid var(--green); opacity: 0.92; }
-  .pat-head { cursor: pointer; }
-  .pat-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-  .pat-name { font-size: 13.5px; font-weight: 800; color: var(--text); }
-  .pat-sub { font-size: 11.5px; color: var(--muted); font-weight: 600; }
-  .pat-metrics {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    margin-top: 6px; font-size: 11.5px; color: var(--muted); flex-wrap: wrap;
-  }
-  .bar-track { height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 5px; }
-  .bar-fill { height: 100%; border-radius: 999px; }
-  .bar-fill.focus { background: var(--red); }
-  .bar-fill.checking { background: var(--amber); }
-  .bar-fill.resolved { background: var(--green); }
-  .pass-dots { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: var(--text); }
-  .dot {
-    width: 9px; height: 9px; border-radius: 50%; display: inline-block;
-    border: 1.5px solid #cbd5e1; background: #fff;
-  }
-  .dot.filled { background: var(--green); border-color: var(--green); }
-
-  .pat-body {
-    margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border);
-    font-size: 12.5px; display: flex; flex-direction: column; gap: 7px;
-  }
-  .quote-box {
-    background: #f8fafc; border: 1px solid var(--border); border-left: 3px solid var(--accent);
-    border-radius: 8px; padding: 7px 10px; font-size: 12.5px; color: #0f172a;
-    font-family: Georgia, "Times New Roman", serif;
-  }
-  .quote-box .q-lbl {
-    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
-    font-size: 10.5px; font-weight: 700; color: var(--muted); display: block; margin-bottom: 2px;
-  }
-  .diag-row { display: flex; gap: 6px; align-items: flex-start; line-height: 1.48; color: #334155; }
-  .diag-row b { color: var(--text); white-space: nowrap; }
-  .habit-box {
-    background: #f0fdf4; border: 1px solid #bbf7d0; color: #14532d;
-    border-radius: 9px; padding: 8px 10px; font-size: 12px; line-height: 1.48;
-  }
-  .action-row {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    margin-top: 2px; flex-wrap: wrap;
-  }
-  .plan-text { font-size: 11.5px; color: var(--muted); flex: 1; min-width: 160px; }
-  .btn-copy {
-    border: 1px solid #bfdbfe; background: var(--accent-soft); color: #1d4ed8;
-    border-radius: 9px; padding: 6px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.3;
     white-space: nowrap;
   }
-  .btn-copy:active { transform: scale(0.97); }
-  .btn-copy-primary {
-    width: 100%; border: none; background: var(--accent); color: #fff;
-    border-radius: 11px; padding: 10px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer;
-    margin-top: 4px; display: flex; align-items: center; justify-content: center; gap: 6px;
-  }
-  .btn-copy-primary:active { transform: scale(0.99); opacity: 0.92; }
 
-  /* 날짜 상세 내 컴팩트 오답 박스 */
-  .day-err-box {
-    margin-top: 7px; padding: 8px 10px; border-radius: 9px;
-    background: #fff; border: 1px solid var(--red-border); font-size: 12px;
-  }
-  .day-err-head { font-weight: 700; color: #991b1b; margin-bottom: 3px; }
-  .day-err-sent { font-style: italic; color: #0f172a; margin-bottom: 3px; }
-  .day-err-line { color: #334155; margin-top: 2px; }
+  .b-focus { background: var(--err-bg); color: var(--err-text); border: 1px solid var(--err-border); }
+  .b-checking { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
+  .b-resolved { background: var(--ok-bg); color: var(--ok-text); border: 1px solid var(--ok-border); }
+  .b-complete { background: var(--ok-bg); color: var(--ok-text); border: 1px solid var(--ok-border); }
+  .b-partial { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
+  .b-high { background: var(--accent-soft); color: var(--accent-hover); border: 1px solid var(--accent-border); }
+  .b-mid { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
+  .b-low { background: var(--err-bg); color: var(--err-text); border: 1px solid var(--err-border); }
+  .b-neutral { background: #f1f5f9; color: var(--text-secondary); border: 1px solid var(--border); }
 
-  /* 하단 탭 & 필터 */
-  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 10px; }
-  .tab {
-    padding: 8px 4px; border-radius: 10px; border: 1px solid var(--border);
-    background: #f8fafc; font-size: 11.5px; font-weight: 700; color: var(--muted); cursor: pointer;
+  .sdot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .sdot.complete { background: #16a34a; }
+  .sdot.partial { background: #f59e0b; }
+  .sdot.rest { background: #94a3b8; }
+  .sdot.miss { background: #e2e8f0; border: 1px solid #cbd5e1; }
+  .sdot.focus { background: #dc2626; }
+
+  /* ───── Buttons ───── */
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 10px;
+    padding: 10px 15px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 160ms ease-out;
+    min-height: 40px;
+  }
+
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-primary:active { transform: scale(0.99); }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid var(--accent-border);
+    background: var(--accent-soft);
+    color: var(--accent-hover);
+    border-radius: 9px;
+    padding: 7px 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 160ms ease-out;
+    min-height: 36px;
+    white-space: nowrap;
+  }
+
+  .btn-secondary:hover { background: #dbeafe; }
+
+  /* ───── Home: 7-Day Strip & Priority Focus ───── */
+  .week-strip {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+  }
+
+  .week-day {
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    border-radius: 10px;
+    padding: 10px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    transition: border-color 150ms ease-out, background 150ms ease-out;
+  }
+
+  .week-day:hover {
+    border-color: var(--border-strong);
+    background: var(--surface);
+  }
+
+  .week-day.is-today {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .week-dow {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .week-date {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .week-status {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* ───── Calendar Page (Desktop 2-Column Split) ───── */
+  .cal-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  @media (min-width: 780px) {
+    .cal-layout {
+      grid-template-columns: 340px 1fr;
+    }
+  }
+
+  .month-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .month-label {
+    font-size: 15px;
+    font-weight: 700;
+    min-width: 92px;
     text-align: center;
   }
-  .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .filter-row { display: flex; gap: 5px; margin-bottom: 10px; flex-wrap: wrap; }
+
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    text-align: center;
+  }
+
+  .cal-dow {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    padding: 6px 0;
+  }
+
+  .cal-dow.sun { color: var(--err-text); }
+
+  .cal-cell {
+    aspect-ratio: 1 / 1;
+    border-radius: 10px;
+    border: 1.5px solid transparent;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    transition: background 140ms ease-out, border-color 140ms ease-out;
+  }
+
+  .cal-cell.empty { cursor: default; }
+  .cal-cell:not(.empty):hover { background: var(--surface-subtle); }
+  .cal-cell.today { background: var(--accent-soft); border-color: var(--accent-border); }
+  .cal-cell.selected { border-color: var(--text); background: #eef2ff; }
+  .cal-day { font-size: 13px; font-weight: 600; line-height: 1; }
+  .cal-dot-slot { height: 8px; display: flex; align-items: center; justify-content: center; }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* ───── Structured Key-Value Rows & Sections ───── */
+  .divider-sec {
+    padding-top: 16px;
+    margin-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .sub-label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .kv-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .kv-row {
+    display: grid;
+    grid-template-columns: 76px 1fr;
+    gap: 10px;
+    font-size: 14px;
+    line-height: 1.58;
+  }
+
+  .kv-key {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--muted);
+    padding-top: 2px;
+  }
+
+  .kv-val {
+    color: var(--text-secondary);
+    max-width: 68ch;
+  }
+
+  .stat-inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--surface-subtle);
+    margin-bottom: 14px;
+  }
+
+  .stat-inline strong { color: var(--text); font-weight: 700; }
+
+  .chip-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .word-mini-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 8px;
+  }
+
+  .word-mini {
+    padding: 8px 10px;
+    border-radius: 9px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+  }
+
+  .word-mini b {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .word-mini span {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* ───── Mistakes Page ───── */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .filter-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
   .filter-chip {
-    border: 1px solid var(--border); background: #f8fafc; color: var(--muted);
-    border-radius: 999px; padding: 4px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-secondary);
+    border-radius: 999px;
+    padding: 6px 13px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out;
   }
-  .filter-chip.active { background: var(--text); color: #fff; border-color: var(--text); }
 
-  .clickable-card { cursor: pointer; border-radius: 10px; padding: 10px 6px; margin: 0 -6px; transition: background .15s; }
-  .clickable-card:hover { background: #f8fafc; }
-  .list-item {
-    padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px;
+  .filter-chip:hover { border-color: var(--border-strong); }
+  .filter-chip.active {
+    background: var(--text);
+    color: #fff;
+    border-color: var(--text);
   }
-  .list-item:last-child { border-bottom: none; }
-  .note-card {
-    border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; margin-bottom: 9px; background: #fff;
-  }
-  .note-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
-  .note-title { font-weight: 800; font-size: 13px; }
-  .note-meta { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
 
-  .word-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .word-en { font-weight: 800; font-size: 15px; }
-  .word-ko { color: #334155; margin-top: 2px; }
-  .word-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .mistake-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .mistake-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .mistake-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.015em;
+  }
+
+  .mistake-sub {
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 14px;
+    margin-left: 4px;
+  }
+
+  .mistake-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .mastery-meter {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-secondary);
+  }
+
+  .step-bar {
+    display: inline-flex;
+    gap: 4px;
+  }
+
+  .step-seg {
+    width: 18px;
+    height: 6px;
+    border-radius: 999px;
+    background: #e2e8f0;
+  }
+
+  .step-seg.done { background: #16a34a; }
+
+  .sentence-quote {
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    font-size: 14.5px;
+    color: var(--text);
+    line-height: 1.55;
+  }
+
+  .sentence-quote .q-meta {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .sentence-quote .q-text {
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+
+  .prescription-strip {
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--ok-bg);
+    border: 1px solid var(--ok-border);
+    color: var(--ok-text);
+    font-size: 13.5px;
+    line-height: 1.58;
+  }
+
+  .mistake-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .plan-note {
+    font-size: 13px;
+    color: var(--muted);
+    flex: 1;
+    min-width: 180px;
+  }
+
+  /* Collapsible Guide Disclosure */
+  details.guide {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  details.guide summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--text);
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  details.guide summary::-webkit-details-marker { display: none; }
+
+  details.guide .guide-body {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    line-height: 1.55;
+  }
+
+  /* ───── Words Page ───── */
+  .seg-control {
+    display: inline-flex;
+    padding: 4px;
+    border-radius: 11px;
+    background: #e2e8f0;
+    gap: 4px;
+  }
+
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 150ms ease-out, color 150ms ease-out;
+  }
+
+  .seg-btn.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .search-wrap svg {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+  }
+
   .search-input {
-    width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px;
-    font-size: 13px; margin-bottom: 8px; outline: none;
+    width: 100%;
+    padding: 9px 12px 9px 36px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 150ms ease-out;
   }
+
   .search-input:focus { border-color: var(--accent); }
-  .empty-msg { text-align: center; color: var(--muted); font-size: 13px; padding: 18px 0; }
-  .loading { text-align: center; padding: 48px 0; color: var(--muted); font-size: 14px; }
+
+  .word-table {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .word-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 13px 18px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .word-row:last-child { border-bottom: none; }
+
+  .word-main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .word-en {
+    font-size: 15.5px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .word-ko {
+    font-size: 13.5px;
+    color: var(--text-secondary);
+  }
+
+  .word-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .word-meta {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* ───── Recent Logs Compact List ───── */
+  .log-row {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+
+  .log-row:first-child { padding-top: 2px; }
+  .log-row:last-child { border-bottom: none; padding-bottom: 2px; }
+
+  .log-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .log-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  /* ───── States: Skeleton, Empty, Error, Toast ───── */
+  .skel {
+    height: 88px;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s ease infinite;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 36px 20px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .empty-state strong {
+    display: block;
+    font-size: 15px;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
   .err-banner {
-    background: #fef2f2; color: #991b1b; border: 1px solid #fecaca;
-    border-radius: 12px; padding: 10px 12px; font-size: 12px; margin-bottom: 12px;
+    background: var(--err-bg);
+    color: var(--err-text);
+    border: 1px solid var(--err-border);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    font-size: 13px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
   }
+
   .toast {
-    position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom));
-    transform: translateX(-50%) translateY(20px);
-    background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 999px;
-    font-size: 12.5px; font-weight: 700; box-shadow: 0 8px 24px rgba(15, 23, 42, .25);
-    opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 100;
-    max-width: calc(100vw - 28px); text-align: center;
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--bottom-h) + 16px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(14px);
+    background: #0f172a;
+    color: #fff;
+    padding: 11px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: var(--shadow-md);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 180ms ease-out, transform 180ms ease-out;
+    z-index: 100;
+    max-width: calc(100vw - 32px);
+    text-align: center;
   }
-  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  @media (min-width: 860px) {
+    .toast { bottom: 28px; }
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1>📚 영어 과외 대시보드</h1>
-    <div class="meta">
-      <span id="updatedAt"></span>
-      <button id="refreshBtn" class="btn-icon" onclick="loadData()">↻ 새로고침</button>
+<div class="shell">
+  <!-- Desktop Left Sidebar -->
+  <aside class="sidebar" aria-label="주 메뉴">
+    <div class="sidebar-brand">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        </span>
+        <span>영어 과외 대시보드</span>
+      </div>
+    </div>
+    <nav id="sidebarNav" class="sidebar-nav"></nav>
+    <div class="sidebar-foot">
+      <div class="num">최근 동기화: <span id="updatedAtSide">-</span></div>
+      <button id="refreshBtnSide" class="btn-ghost" onclick="loadData()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
+        <span>새로고침</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Mobile Top Header -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      </span>
+      <span>영어 과외 대시보드</span>
+    </div>
+    <div class="sync-bar">
+      <span id="updatedAtTop" class="num"></span>
+      <button id="refreshBtnTop" class="btn-ghost" onclick="loadData()" aria-label="새로고침">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
+        <span>새로고침</span>
+      </button>
     </div>
   </header>
 
-  <div id="errBox"></div>
-  <div id="app"><div class="loading">학습 기록을 불러오는 중...</div></div>
+  <!-- Active Page Viewport -->
+  <main class="main">
+    <div id="errBox"></div>
+    <div id="app" class="stack-lg">
+      <div class="skel"></div>
+      <div class="skel" style="height:180px"></div>
+      <div class="skel" style="height:140px"></div>
+    </div>
+  </main>
+
+  <!-- Mobile Bottom Tab Bar -->
+  <nav id="bottomNav" class="bottom-nav" aria-label="하단 탭 메뉴"></nav>
 </div>
-<div id="toast" class="toast"></div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
   const API_URL = 'https://script.google.com/macros/s/AKfycbwjRI6Hpey0bvmWxsYiJPk0qJxgpKSdMhtNmol8D0UZOFIx31v7XhMB_a39OPs_Ry8/exec';
-  const CACHE_KEY = 'eng_tutor_dash_cache_v3';
+  const CACHE_KEY = 'eng_tutor_dash_cache_v4';
+
+  const ICONS = {
+    home: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>',
+    calendar: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+    mistakes: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>',
+    words: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+    copy: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+    chevRight: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
+    chevLeft: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
+    search: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',
+  };
+
+  function initialPageFromHash() {
+    const h = (location.hash || '').replace('#', '');
+    return ['home', 'calendar', 'mistakes', 'words'].includes(h) ? h : 'home';
+  }
 
   let state = {
+    page: initialPageFromHash(), // home | calendar | mistakes | words
     year: null,
     month: null,
     data: null,
     selectedDate: null,
-    tab: 'mistakes',        // mistakes | recent | due | words
-    mistakeFilter: 'all',   // all | focus | checking | resolved
-    expandedPattern: '__auto__',
+    calMode: 'calendar',         // calendar | recent
+    mistakeFilter: 'all',        // all | focus | checking | resolved
+    wordMode: 'due',             // due | all
+    wordFilter: 'all',           // all | 미암기 | 복습중 | 암기완료
     search: '',
     showAllDayWords: false,
-    expandedLogDate: null,
   };
 
   let toastTimer = null;
 
-  // 캐시된 최근 화면이 있으면 즉시 표시 후 백그라운드 갱신
+  window.addEventListener('hashchange', () => {
+    const next = initialPageFromHash();
+    if (next !== state.page) {
+      state.page = next;
+      render();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  });
+
+  // 캐시 즉시 복원 후 백그라운드 최신화
   try {
     const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
     if (cached && cached.summary) {
       state.year = cached.year;
       state.month = cached.month;
       state.data = cached;
-      const dates = Object.keys(cached.calendar || {}).sort();
-      state.selectedDate = cached.calendar[cached.todayStr] ? cached.todayStr : (dates.length ? dates[dates.length - 1] : null);
-      document.getElementById('updatedAt').textContent = cached.summary.updatedAt;
+      state.selectedDate = pickDefaultDate(cached);
+      setUpdatedAt(cached.summary.updatedAt);
       render();
     }
   } catch (e) {}
 
+  function pickDefaultDate(res) {
+    const dates = Object.keys(res.calendar || {}).sort();
+    if (res.calendar && res.calendar[res.todayStr]) return res.todayStr;
+    return dates.length ? dates[dates.length - 1] : res.todayStr;
+  }
+
+  function setUpdatedAt(ts) {
+    const t1 = document.getElementById('updatedAtTop');
+    const t2 = document.getElementById('updatedAtSide');
+    if (t1) t1.textContent = ts || '';
+    if (t2) t2.textContent = ts || '-';
+  }
+
+  function setSyncSpinning(on) {
+    ['refreshBtnTop', 'refreshBtnSide'].forEach(id => {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      btn.classList.toggle('spinning', on);
+      const sp = btn.querySelector('span');
+      if (sp) sp.textContent = on ? '동기화 중' : '새로고침';
+    });
+  }
+
   async function loadData(y, m) {
-    const btn = document.getElementById('refreshBtn');
     const errBox = document.getElementById('errBox');
-    btn.classList.add('spinning');
-    btn.textContent = '동기화 중...';
+    setSyncSpinning(true);
     errBox.innerHTML = '';
 
     const reqY = y !== undefined ? y : state.year;
@@ -335,27 +1359,37 @@
       state.month = res.month;
       state.data = res;
       if (!state.selectedDate || !state.selectedDate.startsWith(res.year + '-' + pad(res.month))) {
-        const dates = Object.keys(res.calendar || {}).sort();
-        state.selectedDate = res.calendar[res.todayStr] ? res.todayStr : (dates.length ? dates[dates.length - 1] : null);
+        state.selectedDate = pickDefaultDate(res);
       }
-      if (state.expandedPattern === '__auto__') {
-        const patterns = (res.mistakeAnalysis && res.mistakeAnalysis.patterns) || [];
-        state.expandedPattern = patterns.length ? patterns[0].key : null;
-      }
-      document.getElementById('updatedAt').textContent = res.summary.updatedAt;
+      setUpdatedAt(res.summary.updatedAt);
       if (y === undefined && m === undefined) {
         try { localStorage.setItem(CACHE_KEY, JSON.stringify(res)); } catch (e) {}
       }
       render();
     } catch (err) {
-      errBox.innerHTML = '<div class="err-banner">최신 데이터를 불러오지 못했습니다: ' + esc(err.message || err) + '</div>';
+      errBox.innerHTML = '<div class="err-banner"><span>최신 데이터를 불러오지 못했습니다. (' + esc(err.message || err) + ')</span><button class="btn-ghost" onclick="loadData()">다시 시도</button></div>';
       if (!state.data) {
-        document.getElementById('app').innerHTML = '<div class="card"><div class="empty-msg">새로고침 버튼을 눌러 다시 시도해 주세요.</div></div>';
+        document.getElementById('app').innerHTML = '<div class="panel"><div class="empty-state"><strong>데이터를 불러올 수 없습니다</strong>새로고침 버튼을 눌러 다시 시도해 주세요.</div></div>';
       }
     } finally {
-      btn.classList.remove('spinning');
-      btn.textContent = '↻ 새로고침';
+      setSyncSpinning(false);
     }
+  }
+
+  function navigate(page) {
+    state.page = page;
+    if (location.hash !== '#' + page) {
+      history.replaceState(null, '', '#' + page);
+    }
+    render();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  function openDateInCalendar(dateStr) {
+    state.selectedDate = dateStr;
+    state.calMode = 'calendar';
+    state.showAllDayWords = false;
+    navigate('calendar');
   }
 
   function changeMonth(delta) {
@@ -377,25 +1411,10 @@
     render();
   }
 
-  function togglePattern(key) {
-    state.expandedPattern = state.expandedPattern === key ? null : key;
-    render();
-  }
-
-  function toggleLogDetail(dateStr) {
-    state.expandedLogDate = state.expandedLogDate === dateStr ? null : dateStr;
-    render();
-  }
-
-  function setTab(t) {
-    state.tab = t;
-    render();
-  }
-
-  function setMistakeFilter(f) {
-    state.mistakeFilter = f;
-    render();
-  }
+  function setCalMode(m) { state.calMode = m; render(); }
+  function setMistakeFilter(f) { state.mistakeFilter = f; render(); }
+  function setWordMode(m) { state.wordMode = m; render(); }
+  function setWordFilter(f) { state.wordFilter = f; renderWordList(); }
 
   function showToast(msg) {
     const el = document.getElementById('toast');
@@ -419,7 +1438,7 @@
         document.execCommand('copy');
         document.body.removeChild(ta);
       }
-      showToast(successMsg || '📋 복사 완료! 제미나이 영어-과외쌤에 붙여넣으세요');
+      showToast(successMsg || '복사 완료 — 제미나이 영어-과외쌤에 붙여넣으세요');
     } catch (e) {
       window.prompt('아래 복습 문구를 복사해서 제미나이 영어-과외쌤에 붙여넣으세요:', text);
     }
@@ -436,7 +1455,7 @@
     if (ex && ex.sentence) prompt += '• 전에 틀렸던 문장: "' + ex.sentence + '"\n';
     if (ex && ex.reason) prompt += '• 헷갈렸던 이유: ' + ex.reason + '\n';
     prompt += '핵심 포인트 1줄로 다시 짚어주시고, 비슷한 난이도의 중2 예문 2문제만 같이 연습해 주세요! 끝나면 캘린더 로그에 오답복습 결과도 기록해 주세요.';
-    copyText(prompt, '📋 [' + label + '] 복습 문구 복사 완료!');
+    copyText(prompt, '[' + label + '] 복습 문구가 복사되었습니다');
   }
 
   function copyWeeklyReviewPrompt() {
@@ -444,254 +1463,291 @@
     if (!ma) return;
     const targets = (ma.patterns || []).filter(p => p.status !== 'resolved');
     if (!targets.length) {
-      showToast('미해결 오답이 없어요 🎉');
+      showToast('복습할 미해결 오답이 없습니다');
       return;
     }
     let prompt = '선생님! 이번 주 복습 시작할게요. 아래 미해결 오답들을 집중 복습하고 싶어요:\n';
     targets.forEach((p, idx) => {
       const label = p.tag + (p.sub ? ' > ' + p.sub : '');
       const ex = p.latestExample;
-      prompt += (idx + 1) + '. [' + label + '] (' + p.statusLabel + ')';
+      prompt += (idx + 1) + '. [' + label + '] (' + cleanStatusText(p.status) + ')';
       if (ex && ex.sentence) prompt += ' — 예문: "' + ex.sentence + '"';
       if (ex && ex.reason) prompt += ' / 원인: ' + ex.reason;
       prompt += '\n';
     });
     prompt += '\n각 문법별로 핵심 1줄 정리 + 비슷한 짧은 새 문장 1~2문제씩 연습하고, 오늘 복습 단어도 함께 마무리 퀴즈로 봐주세요! 끝나면 캘린더 로그(오답복습 결과 포함)도 저장해 주세요.';
-    copyText(prompt, '📋 주간 복습 문구 복사 완료! 영어-과외쌤에 붙여넣으세요');
+    copyText(prompt, '주간 복습 문구 복사 완료 — 영어-과외쌤에 붙여넣으세요');
   }
 
-  function render() {
-    const d = state.data;
-    if (!d) return;
-    const s = d.summary;
-    const ma = d.mistakeAnalysis || {
+  function getMA(d) {
+    return d.mistakeAnalysis || {
       summary: { totalPatterns: 0, focusCount: 0, checkingCount: 0, resolvedCount: 0, totalNotes: 0, nextReviewDate: '', daysUntilReview: 0, masteryPasses: 2 },
       patterns: [],
       notes: [],
     };
-    const rate = s.monthElapsed > 0 ? Math.round((s.monthStudied / s.monthElapsed) * 100) : 0;
-    const unresolvedCnt = ma.summary.focusCount + ma.summary.checkingCount;
+  }
+
+  function renderNav() {
+    const d = state.data;
+    const ma = d ? getMA(d) : null;
+    const unresolved = ma ? (ma.summary.focusCount + ma.summary.checkingCount) : 0;
+    const dueCnt = d ? (d.dueWords || []).length : 0;
+
+    const items = [
+      { id: 'home', label: '홈', icon: ICONS.home, badge: 0 },
+      { id: 'calendar', label: '출석·기록', icon: ICONS.calendar, badge: 0 },
+      { id: 'mistakes', label: '오답노트', icon: ICONS.mistakes, badge: unresolved, badgeType: 'err' },
+      { id: 'words', label: '단어장', icon: ICONS.words, badge: dueCnt, badgeType: 'info' },
+    ];
+
+    // Sidebar
+    const sideEl = document.getElementById('sidebarNav');
+    if (sideEl) {
+      sideEl.innerHTML = items.map(it => {
+        const pill = it.badge > 0
+          ? '<span class="side-pill num ' + (it.badgeType === 'info' ? 'neutral' : '') + '">' + it.badge + '</span>'
+          : '';
+        return '<button class="side-btn ' + (state.page === it.id ? 'active' : '') + '" onclick="navigate(\'' + it.id + '\')" aria-current="' + (state.page === it.id ? 'page' : 'false') + '">'
+          + '<span class="side-btn-left">' + it.icon + '<span>' + it.label + '</span></span>'
+          + pill + '</button>';
+      }).join('');
+    }
+
+    // Bottom Tab Bar
+    const botEl = document.getElementById('bottomNav');
+    if (botEl) {
+      botEl.innerHTML = items.map(it => {
+        const badge = it.badge > 0
+          ? '<span class="nav-badge num ' + (it.badgeType === 'info' ? 'info' : '') + '">' + (it.badge > 99 ? '99+' : it.badge) + '</span>'
+          : '';
+        return '<button class="nav-btn ' + (state.page === it.id ? 'active' : '') + '" onclick="navigate(\'' + it.id + '\')" aria-current="' + (state.page === it.id ? 'page' : 'false') + '">'
+          + it.icon + '<span>' + it.label + '</span>' + badge + '</button>';
+      }).join('');
+    }
+  }
+
+  function render() {
+    renderNav();
+    const d = state.data;
+    if (!d) return;
 
     let html = '';
-
-    // 1. 상단 KPI 4칸 (3초 요약)
-    html += '<div class="kpi-grid">'
-      + kpiCard('연속 학습', '🔥 ' + s.streak + '일', '일요일 휴식 허용')
-      + kpiCard(d.month + '월 출석', s.monthStudied + ' / ' + s.monthElapsed + '일', '출석률 ' + rate + '% (🟢' + s.monthComplete + ' · 🟡' + s.monthPartial + ')')
-      + kpiCard('누적 단어', s.totalWords + '개', '암기완료 ' + s.masteredWords + '개 · 복습 ' + s.dueCount + '개')
-      + kpiCard('오답 해결 현황', unresolvedCnt + '건 남음',
-          unresolvedCnt > 0
-            ? ('🔴 집중 ' + ma.summary.focusCount + ' · 🟡 재확인 ' + ma.summary.checkingCount + ' · ✅ ' + ma.summary.resolvedCount)
-            : (ma.summary.resolvedCount > 0 ? '✅ ' + ma.summary.resolvedCount + '건 모두 극복 🎉' : '기록된 오답 없음'))
-      + '</div>';
-
-    // 2. 월간 출석 달력 + 선택 날짜 상세
-    html += '<div class="card">'
-      + '<div class="card-head">'
-      + '  <span class="card-title">월간 출석 달력</span>'
-      + '  <div class="month-nav">'
-      + '    <button class="btn-icon" onclick="changeMonth(-1)">◀</button>'
-      + '    <span class="month-label">' + d.year + '년 ' + d.month + '월</span>'
-      + '    <button class="btn-icon" onclick="changeMonth(1)">▶</button>'
-      + '  </div>'
-      + '</div>'
-      + buildCalendarHtml(d)
-      + '<div class="legend"><span>🟢 완료</span><span>🟡 부분</span><span>😎 일요일 휴식</span><span>⚪ 기록 없음</span></div>'
-      + buildDetailHtml(d)
-      + '</div>';
-
-    // 3. 취약 문법 분석 & 주기적 해결 로드맵 (고도화 핵심!)
-    html += buildMistakeRoadmapHtml(ma);
-
-    // 4. 하단 4탭 (오답노트 | 최근 기록 | 복습 단어 | 단어장)
-    html += '<div class="card">'
-      + '<div class="tabs">'
-      + '  <button class="tab ' + (state.tab === 'mistakes' ? 'active' : '') + '" onclick="setTab(\'mistakes\')">오답노트 (' + ma.notes.length + ')</button>'
-      + '  <button class="tab ' + (state.tab === 'recent' ? 'active' : '') + '" onclick="setTab(\'recent\')">최근 기록</button>'
-      + '  <button class="tab ' + (state.tab === 'due' ? 'active' : '') + '" onclick="setTab(\'due\')">복습 (' + d.dueWords.length + ')</button>'
-      + '  <button class="tab ' + (state.tab === 'words' ? 'active' : '') + '" onclick="setTab(\'words\')">단어장 (' + s.totalWords + ')</button>'
-      + '</div>';
-
-    if (state.tab === 'mistakes') {
-      html += buildMistakeNotesTabHtml(ma);
-    } else if (state.tab === 'recent') {
-      if (!d.recentLogs.length) html += '<div class="empty-msg">아직 학습 기록이 없어요.</div>';
-      else d.recentLogs.forEach(l => {
-        const quiz = l.quizTotal ? ('퀴즈 ' + l.quizCorrect + '/' + l.quizTotal) : '퀴즈 미응시';
-        const isOpen = state.expandedLogDate === l.date;
-        const metaLine = quiz + ' · 단어 ' + (l.wordCount || (l.words || []).length) + '개 · 문법 오류 ' + (l.errorCount || 0) + '건';
-        html += '<div class="list-item">'
-          + '<div class="clickable-card" onclick="toggleLogDetail(\'' + esc(l.date) + '\')">'
-          + '  <div class="word-top"><b>' + esc(l.date) + ' · ' + esc(l.topic || '제목 없음') + '</b>'
-          + '  <span>' + levelBadge(l.level) + ' ' + statusBadge(l.status) + '</span></div>'
-          + '  <div class="word-meta" style="margin-top:4px;">' + metaLine + ' · <span style="color:var(--accent);font-weight:700;">' + (isOpen ? '접기 ▴' : '상세 보기 ▾') + '</span></div>'
-          + (l.good ? '  <div class="detail-row">👍 ' + esc(l.good) + '</div>' : '')
-          + (l.improve ? '  <div class="detail-row">🔧 ' + esc(l.improve) + '</div>' : '')
-          + '</div>'
-          + (isOpen ? buildExpandedDetailsHtml(l.grammars || [], l.words || [], true, false) : '')
-          + '</div>';
-      });
-    } else if (state.tab === 'due') {
-      html += '<div class="info-box"><b>📌 단어 복습 로직 안내</b><br/>'
-        + '• <b>미암기(0/5)</b>: 처음 등록된 단어 (다음날 복습 출제)<br/>'
-        + '• <b>복습중(1~4/5)</b>: 맞힐 때마다 <b>1→3→7→14→30일</b> 간격으로 연장<br/>'
-        + '• <b>암기완료(5/5)</b>: 5회 연속 정답 시 졸업 (틀리면 0단계로 리셋)</div>';
-      if (!d.dueWords.length) html += '<div class="empty-msg">오늘 복습할 단어가 없어요 👍</div>';
-      else d.dueWords.forEach(w => { html += wordItemHtml(w); });
-    } else {
-      html += '<input class="search-input" placeholder="영어 단어 또는 뜻 검색..." value="' + esc(state.search) + '" oninput="state.search=this.value; renderWordList()">';
-      html += '<div id="wordList">' + buildWordListHtml() + '</div>';
-    }
-    html += '</div>';
+    if (state.page === 'home') html = renderHomePage(d);
+    else if (state.page === 'calendar') html = renderCalendarPage(d);
+    else if (state.page === 'mistakes') html = renderMistakesPage(d);
+    else html = renderWordsPage(d);
 
     document.getElementById('app').innerHTML = html;
   }
 
-  function buildMistakeRoadmapHtml(ma) {
-    const ms = ma.summary;
-    const patterns = ma.patterns || [];
-    const dDayText = ms.daysUntilReview === 0
-      ? '오늘 토요일 정기 복습일!'
-      : ('다음 주간복습: ' + (ms.nextReviewDate ? ms.nextReviewDate.slice(5) : '토') + ' (D-' + ms.daysUntilReview + ')');
+  /* ───────────────────────── PAGE 1: 홈 (3초 요약) ───────────────────────── */
+  function renderHomePage(d) {
+    const s = d.summary;
+    const ma = getMA(d);
+    const rate = s.monthElapsed > 0 ? Math.round((s.monthStudied / s.monthElapsed) * 100) : 0;
+    const unresolved = ma.summary.focusCount + ma.summary.checkingCount;
+    const topPattern = (ma.patterns || []).find(p => p.status !== 'resolved') || null;
+    const latest = (d.recentLogs || [])[0] || null;
+    const dDay = ma.summary.daysUntilReview === 0
+      ? '오늘 토요일 정기 복습일'
+      : ('다음 주간복습 ' + (ma.summary.nextReviewDate ? ma.summary.nextReviewDate.slice(5) : '') + ' (D-' + ma.summary.daysUntilReview + ')');
 
-    let out = '<div class="card">'
-      + '<div class="card-head">'
-      + '  <span class="card-title">🎯 취약 문법 분석 & 해결 로드맵</span>'
-      + '  <span class="badge b-schedule">🗓️ ' + esc(dDayText) + '</span>'
+    let out = '<div class="page-head">'
+      + '<div><h1 class="page-title">오늘의 학습 현황</h1>'
+      + '<p class="page-sub num">' + esc(d.todayStr) + ' 기준 · ' + esc(dDay) + '</p></div>'
       + '</div>';
 
-    if (!patterns.length) {
-      out += '<div class="empty-msg">최근 30일간 기록된 문법 오류가 없어요 👍</div></div>';
-      return out;
-    }
+    // 1) 4-Metric Unified Strip
+    out += '<section class="metric-strip" aria-label="핵심 지표">'
+      + '<div class="metric-cell clickable" onclick="navigate(\'calendar\')">'
+      + '  <span class="metric-label">연속 학습</span>'
+      + '  <span class="metric-val accent num">' + s.streak + '일</span>'
+      + '  <span class="metric-sub">일요일 휴식 허용</span>'
+      + '</div>'
+      + '<div class="metric-cell clickable" onclick="navigate(\'calendar\')">'
+      + '  <span class="metric-label">' + d.month + '월 출석</span>'
+      + '  <span class="metric-val num">' + s.monthStudied + ' / ' + s.monthElapsed + '일</span>'
+      + '  <span class="metric-sub num">출석률 ' + rate + '% · 완료 ' + s.monthComplete + '</span>'
+      + '</div>'
+      + '<div class="metric-cell clickable" onclick="navigate(\'mistakes\')">'
+      + '  <span class="metric-label">해결할 오답</span>'
+      + '  <span class="metric-val num ' + (unresolved > 0 ? 'danger' : 'ok') + '">' + unresolved + '건</span>'
+      + '  <span class="metric-sub num">집중 ' + ma.summary.focusCount + ' · 재확인 ' + ma.summary.checkingCount + ' · 극복 ' + ma.summary.resolvedCount + '</span>'
+      + '</div>'
+      + '<div class="metric-cell clickable" onclick="navigate(\'words\')">'
+      + '  <span class="metric-label">누적 단어</span>'
+      + '  <span class="metric-val num">' + s.totalWords + '개</span>'
+      + '  <span class="metric-sub num">암기완료 ' + s.masteredWords + ' · 오늘 복습 ' + s.dueCount + '</span>'
+      + '</div>'
+      + '</section>';
 
-    out += '<div class="summary-strip">'
-      + '<div class="strip-cell focus"><div class="strip-num">' + ms.focusCount + '</div><div class="strip-lbl">🔴 집중 해결</div></div>'
-      + '<div class="strip-cell checking"><div class="strip-num">' + ms.checkingCount + '</div><div class="strip-lbl">🟡 재확인 중</div></div>'
-      + '<div class="strip-cell resolved"><div class="strip-num">' + ms.resolvedCount + '</div><div class="strip-lbl">✅ 극복 완료</div></div>'
+    // 2) 최근 7일 출석 스트립
+    out += '<section class="panel">'
+      + '<div class="sec-head">'
+      + '  <h2 class="sec-title">최근 7일 출석</h2>'
+      + '  <button class="link-btn" onclick="navigate(\'calendar\')">월간 달력 보기 ' + ICONS.chevRight + '</button>'
+      + '</div>'
+      + buildWeekStripHtml(d)
+      + '</section>';
+
+    // 3) 지금 가장 먼저 해결할 오답 1건 (핵심 처방)
+    out += '<section class="panel">'
+      + '<div class="sec-head">'
+      + '  <h2 class="sec-title">이번 주 집중 해결 포인트</h2>'
+      + '  <button class="link-btn" onclick="navigate(\'mistakes\')">오답노트 전체 (' + ma.patterns.length + ') ' + ICONS.chevRight + '</button>'
       + '</div>';
-
-    patterns.forEach(p => {
-      const isOpen = state.expandedPattern === p.key;
-      const ex = p.latestExample;
-      const pct = Math.max(14, Math.min(100, p.errRate || 20));
-      let dots = '';
-      for (let i = 0; i < (p.requiredPasses || 2); i++) {
-        dots += '<span class="dot ' + (i < p.passes ? 'filled' : '') + '"></span>';
-      }
-
-      out += '<div class="pat-card ' + esc(p.status) + '">'
-        + '<div class="pat-head" onclick="togglePattern(\'' + escJs(p.key) + '\')">'
-        + '  <div class="pat-top">'
-        + '    <div><span class="pat-name">' + esc(p.tag) + '</span>'
-        + (p.sub ? ' <span class="pat-sub">› ' + esc(p.sub) + '</span>' : '')
-        + '    </div>'
-        + '    <span class="badge b-' + esc(p.status) + '">' + esc(p.statusLabel) + '</span>'
+    if (!topPattern) {
+      out += '<div class="empty-state"><strong>미해결 오답이 없습니다</strong>최근 틀렸던 문법을 모두 극복했거나 기록된 오류가 없습니다.</div>';
+    } else {
+      const ex = topPattern.latestExample;
+      out += '<div class="stack-md">'
+        + '<div class="mistake-top">'
+        + '  <div>'
+        + '    <span class="mistake-title">' + esc(topPattern.tag) + '</span>'
+        + (topPattern.sub ? '<span class="mistake-sub">' + esc(topPattern.sub) + '</span>' : '')
+        + '    <div class="mistake-meta num">오류 ' + topPattern.err + '회 / 등장 ' + topPattern.exp + '회 (' + topPattern.errRate + '%) · 최근 ' + esc(topPattern.lastErrDate) + '</div>'
         + '  </div>'
-        + '  <div class="pat-metrics">'
-        + '    <span>오류 <b>' + p.err + '회</b> / 등장 ' + p.exp + '회 (' + p.errRate + '%) · 최근 ' + esc(p.lastErrDate.slice(5)) + '</span>'
-        + '    <span class="pass-dots">극복 ' + dots + ' <span style="color:var(--accent);margin-left:4px;">' + (isOpen ? '▴' : '상세 ▾') + '</span></span>'
-        + '  </div>'
-        + '  <div class="bar-track"><div class="bar-fill ' + esc(p.status) + '" style="width:' + pct + '%"></div></div>'
+        + '  ' + statusBadgeMistake(topPattern.status, topPattern.passes, topPattern.requiredPasses)
         + '</div>';
-
-      if (isOpen) {
-        out += '<div class="pat-body">';
-        if (ex && ex.sentence) {
-          out += '<div class="quote-box"><span class="q-lbl">📌 최근 틀린 문장 (' + esc(ex.date) + (ex.topic ? ' · ' + esc(ex.topic) : '') + ')</span>“' + esc(ex.sentence) + '”</div>';
-        }
-        out += '<div class="diag-row"><b>❓ 왜 틀렸나</b><span>' + esc((ex && ex.reason) || p.guideTrap) + '</span></div>';
-        out += '<div class="diag-row"><b>💡 다시 볼 핵심</b><span>' + esc((ex && ex.tip) || p.guideHabit) + '</span></div>';
-        out += '<div class="habit-box"><b>✏️ 빨간펜 독해 습관 처방:</b> ' + esc(p.guideHabit) + '<br/><b>🏋️ 주간 훈련:</b> ' + esc(p.guideDrill) + '</div>';
-        out += '<div class="action-row">'
-          + '<span class="plan-text">🔄 ' + esc(p.nextAction) + '</span>'
-          + '<button class="btn-copy" onclick="event.stopPropagation(); copySingleReviewPrompt(\'' + escJs(p.key) + '\')">📋 이 문법 복습 복사</button>'
-          + '</div>';
-        out += '</div>';
+      if (ex && ex.sentence) {
+        out += '<div class="sentence-quote"><span class="q-meta">최근 틀린 문장</span><span class="q-text">“' + esc(ex.sentence) + '”</span></div>';
       }
-      out += '</div>';
-    });
-
-    const unresolvedCnt = ms.focusCount + ms.checkingCount;
-    if (unresolvedCnt > 0) {
-      out += '<button class="btn-copy-primary" onclick="copyWeeklyReviewPrompt()">📋 미해결 오답 ' + unresolvedCnt + '건 · 제미나이 주간 복습 문구 복사</button>';
+      out += '<div class="kv-list">'
+        + '<div class="kv-row"><span class="kv-key">오류 원인</span><span class="kv-val">' + esc((ex && ex.reason) || topPattern.guideTrap) + '</span></div>'
+        + '<div class="kv-row"><span class="kv-key">해결 포인트</span><span class="kv-val">' + esc((ex && ex.tip) || topPattern.guideHabit) + '</span></div>'
+        + '</div>'
+        + '<div class="mistake-foot">'
+        + '  <span class="plan-note">' + esc(topPattern.nextAction) + '</span>'
+        + '  <button class="btn-secondary" onclick="copyWeeklyReviewPrompt()">' + ICONS.copy + '<span>주간 복습 문구 복사 (' + unresolved + '건)</span></button>'
+        + '</div>'
+        + '</div>';
     }
-    out += '</div>';
+    out += '</section>';
+
+    // 4) 가장 최근 학습 기록 1건
+    out += '<section class="panel">'
+      + '<div class="sec-head">'
+      + '  <h2 class="sec-title">가장 최근 학습</h2>'
+      + (latest ? '<button class="link-btn" onclick="openDateInCalendar(\'' + esc(latest.date) + '\')">상세 내역 보기 ' + ICONS.chevRight + '</button>' : '')
+      + '</div>';
+    if (!latest) {
+      out += '<div class="empty-state"><strong>아직 학습 기록이 없습니다</strong>수업 후 캘린더에 로그가 저장되면 여기에 자동으로 표시됩니다.</div>';
+    } else {
+      const quiz = latest.quizTotal ? (latest.quizCorrect + '/' + latest.quizTotal) : '미응시';
+      out += '<div class="stack-md">'
+        + '<div class="log-head">'
+        + '  <span class="log-title num">' + esc(latest.date) + ' · ' + esc(latest.topic || '학습 기록') + '</span>'
+        + '  <span style="display:inline-flex;gap:6px;">' + levelBadge(latest.level) + attStatusBadge(latest.status) + '</span>'
+        + '</div>'
+        + '<div class="stat-inline num">'
+        + '  <span>퀴즈 <strong>' + quiz + '</strong></span>'
+        + '  <span>단어 <strong>' + (latest.wordCount || (latest.words || []).length) + '개</strong></span>'
+        + '  <span>문법 오류 <strong>' + (latest.errorCount || 0) + '건</strong></span>'
+        + '</div>'
+        + '<div class="kv-list">'
+        + (latest.good ? '<div class="kv-row"><span class="kv-key">잘한 점</span><span class="kv-val">' + esc(latest.good) + '</span></div>' : '')
+        + (latest.improve ? '<div class="kv-row"><span class="kv-key">보완할 점</span><span class="kv-val">' + esc(latest.improve) + '</span></div>' : '')
+        + '</div>'
+        + '</div>';
+    }
+    out += '</section>';
+
     return out;
   }
 
-  function buildMistakeNotesTabHtml(ma) {
-    const notes = ma.notes || [];
-    let out = '<div class="info-box"><b>📌 오답 자동 극복 로직</b><br/>'
-      + '• <b>🔴 집중 해결</b>: 틀린 뒤 아직 오류 없이 통과한 기록이 없음<br/>'
-      + '• <b>🟡 재확인 중</b>: 이후 독해·복습에서 <b>1회</b> 통과 (1번만 더 맞히면 졸업!)<br/>'
-      + '• <b>✅ 극복 완료</b>: 오류 이후 <b>2회 연속</b> 오류 없이 통과 시 자동 완료</div>';
+  function buildWeekStripHtml(d) {
+    const parts = d.todayStr.split('-').map(Number);
+    const todayDate = new Date(parts[0], parts[1] - 1, parts[2]);
+    const dows = ['일', '월', '화', '수', '목', '금', '토'];
+    // 최근 7일 기록 매핑 (calendar + recentLogs 병합)
+    const map = Object.assign({}, d.calendar || {});
+    (d.recentLogs || []).forEach(l => { if (!map[l.date]) map[l.date] = l; });
 
-    const filters = [
-      { id: 'all', label: '전체 (' + notes.length + ')' },
-      { id: 'focus', label: '🔴 집중해결' },
-      { id: 'checking', label: '🟡 재확인' },
-      { id: 'resolved', label: '✅ 극복완료' },
-    ];
-    out += '<div class="filter-row">';
-    filters.forEach(f => {
-      out += '<button class="filter-chip ' + (state.mistakeFilter === f.id ? 'active' : '') + '" onclick="setMistakeFilter(\'' + f.id + '\')">' + f.label + '</button>';
-    });
-    out += '</div>';
+    let html = '<div class="week-strip">';
+    for (let i = 6; i >= 0; i--) {
+      const dt = new Date(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate() - i);
+      const ds = dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate());
+      const dow = dt.getDay();
+      const isoDow = dow === 0 ? 7 : dow;
+      const rec = map[ds];
+      let dotCls = 'miss', txt = '미기록';
+      if (rec) {
+        dotCls = rec.status === 'complete' ? 'complete' : 'partial';
+        txt = rec.status === 'complete' ? '완료' : '부분';
+      } else if ((d.restDays || []).includes(isoDow)) {
+        dotCls = 'rest'; txt = '휴식';
+      } else if (ds === d.todayStr) {
+        txt = '오늘';
+      }
+      html += '<button class="week-day ' + (ds === d.todayStr ? 'is-today' : '') + '" onclick="openDateInCalendar(\'' + ds + '\')">'
+        + '<span class="week-dow">' + dows[dow] + '</span>'
+        + '<span class="week-date num">' + dt.getDate() + '</span>'
+        + '<span class="week-status"><span class="sdot ' + dotCls + '"></span>' + txt + '</span>'
+        + '</button>';
+    }
+    html += '</div>';
+    return html;
+  }
 
-    const filtered = notes.filter(n => state.mistakeFilter === 'all' || n.status === state.mistakeFilter);
-    if (!filtered.length) {
-      out += '<div class="empty-msg">해당 조건의 오답 기록이 없어요.</div>';
+  /* ───────────────────────── PAGE 2: 출석·기록 ───────────────────────── */
+  function renderCalendarPage(d) {
+    let out = '<div class="page-head">'
+      + '<div><h1 class="page-title">출석 및 날짜별 기록</h1>'
+      + '<p class="page-sub">날짜를 선택하면 그날 다룬 문법, 오답 상세, 공부한 단어를 한 번에 볼 수 있습니다.</p></div>'
+      + '<div class="seg-control">'
+      + '  <button class="seg-btn ' + (state.calMode === 'calendar' ? 'active' : '') + '" onclick="setCalMode(\'calendar\')">월간 달력</button>'
+      + '  <button class="seg-btn ' + (state.calMode === 'recent' ? 'active' : '') + '" onclick="setCalMode(\'recent\')">최근 기록 목록</button>'
+      + '</div>'
+      + '</div>';
+
+    if (state.calMode === 'recent') {
+      out += '<section class="panel">';
+      const logs = d.recentLogs || [];
+      if (!logs.length) {
+        out += '<div class="empty-state"><strong>아직 학습 기록이 없습니다</strong></div>';
+      } else {
+        logs.forEach(l => {
+          const quiz = l.quizTotal ? (l.quizCorrect + '/' + l.quizTotal) : '미응시';
+          out += '<div class="log-row" onclick="openDateInCalendar(\'' + esc(l.date) + '\')">'
+            + '<div class="log-head">'
+            + '  <span class="log-title num">' + esc(l.date) + ' · ' + esc(l.topic || '학습 기록') + '</span>'
+            + '  <span style="display:inline-flex;gap:6px;">' + levelBadge(l.level) + attStatusBadge(l.status) + '</span>'
+            + '</div>'
+            + '<div class="mistake-meta num" style="margin-top:6px;">퀴즈 ' + quiz + ' · 단어 ' + (l.wordCount || (l.words || []).length) + '개 · 문법 오류 ' + (l.errorCount || 0) + '건</div>'
+            + (l.good ? '<div style="font-size:13.5px;color:var(--text-secondary);margin-top:6px;">잘한 점: ' + esc(l.good) + '</div>' : '')
+            + (l.improve ? '<div style="font-size:13.5px;color:var(--text-secondary);margin-top:2px;">보완점: ' + esc(l.improve) + '</div>' : '')
+            + '</div>';
+        });
+      }
+      out += '</section>';
       return out;
     }
 
-    filtered.forEach(n => {
-      const label = n.tag + (n.sub ? ' › ' + n.sub : '');
-      out += '<div class="note-card">'
-        + '<div class="note-head">'
-        + '  <span class="note-title">' + esc(label) + '</span>'
-        + '  <span class="badge b-' + esc(n.status) + '">' + esc(n.statusLabel) + '</span>'
-        + '</div>'
-        + '<div class="note-meta">' + esc(n.date) + (n.topic ? ' · ' + esc(n.topic) : '') + ' · 극복 통과 ' + n.passes + '/' + n.requiredPasses + '회</div>';
-      if (n.sentence) {
-        out += '<div class="quote-box" style="margin-bottom:7px;"><span class="q-lbl">틀린 문장</span>“' + esc(n.sentence) + '”</div>';
-      }
-      out += '<div class="diag-row" style="margin-bottom:4px;"><b>❓ 원인</b><span>' + esc(n.reason) + '</span></div>'
-        + '<div class="diag-row" style="margin-bottom:7px;"><b>💡 해결</b><span>' + esc(n.tip) + '</span></div>'
-        + '<div class="action-row">'
-        + '  <span class="plan-text">' + esc(n.nextAction) + '</span>'
-        + '  <button class="btn-copy" onclick="copySingleReviewPrompt(\'' + escJs(n.patternKey) + '\')">📋 이 오답 복습</button>'
-        + '</div>'
-        + '</div>';
-    });
+    // 2-Column Split on Desktop (Calendar | Selected Day Detail)
+    out += '<div class="cal-layout">'
+      + '<section class="panel">'
+      + '  <div class="sec-head">'
+      + '    <span class="month-label num">' + d.year + '년 ' + d.month + '월</span>'
+      + '    <div class="month-nav">'
+      + '      <button class="btn-ghost" onclick="changeMonth(-1)" aria-label="이전 달">' + ICONS.chevLeft + '</button>'
+      + '      <button class="btn-ghost" onclick="changeMonth(1)" aria-label="다음 달">' + ICONS.chevRight + '</button>'
+      + '    </div>'
+      + '  </div>'
+      + buildCalendarGridHtml(d)
+      + '  <div class="legend">'
+      + '    <span class="legend-item"><span class="sdot complete"></span>완료</span>'
+      + '    <span class="legend-item"><span class="sdot partial"></span>부분</span>'
+      + '    <span class="legend-item"><span class="sdot rest"></span>일요일 휴식</span>'
+      + '    <span class="legend-item"><span class="sdot miss"></span>미기록</span>'
+      + '  </div>'
+      + '</section>'
+      + '<section class="panel">' + buildDayDetailHtml(d) + '</section>'
+      + '</div>';
+
     return out;
   }
 
-  function renderWordList() {
-    const el = document.getElementById('wordList');
-    if (el) el.innerHTML = buildWordListHtml();
-  }
-
-  function buildWordListHtml() {
-    const q = (state.search || '').trim().toLowerCase();
-    const list = (state.data.allWords || []).filter(w =>
-      !q || w.word.toLowerCase().includes(q) || w.meaning.toLowerCase().includes(q)
-    );
-    if (!list.length) return '<div class="empty-msg">일치하는 단어가 없어요.</div>';
-    return list.map(wordItemHtml).join('');
-  }
-
-  function wordItemHtml(w) {
-    return '<div class="list-item">'
-      + '<div class="word-top"><span class="word-en">' + esc(w.word) + '</span>'
-      + '<span class="badge b-none">' + esc(w.status) + '</span></div>'
-      + '<div class="word-ko">' + esc(w.meaning) + '</div>'
-      + '<div class="word-meta">모름 ' + w.wrongCount + '회 · 단계 ' + w.stage + '/5'
-      + (w.nextReview ? ' · 다음 복습 ' + esc(w.nextReview) : '') + '</div>'
-      + '</div>';
-  }
-
-  function buildCalendarHtml(d) {
+  function buildCalendarGridHtml(d) {
     const dows = ['일', '월', '화', '수', '목', '금', '토'];
     let out = '<div class="cal-grid">';
     dows.forEach((w, i) => { out += '<div class="cal-dow ' + (i === 0 ? 'sun' : '') + '">' + w + '</div>'; });
@@ -705,107 +1761,313 @@
       const rec = d.calendar[ds];
       const dow = (firstDow + day - 1) % 7;
       const isoDow = dow === 0 ? 7 : dow;
-      let mark = '';
-      if (rec) mark = rec.status === 'complete' ? '🟢' : '🟡';
-      else if (ds < d.todayStr) mark = (d.restDays || []).includes(isoDow) ? '😎' : '⚪';
+      let dot = '';
+      if (rec) dot = '<span class="sdot ' + (rec.status === 'complete' ? 'complete' : 'partial') + '"></span>';
+      else if (ds < d.todayStr) dot = '<span class="sdot ' + ((d.restDays || []).includes(isoDow) ? 'rest' : 'miss') + '"></span>';
 
       const cls = ['cal-cell'];
       if (ds === d.todayStr) cls.push('today');
       if (ds === state.selectedDate) cls.push('selected');
-      out += '<div class="' + cls.join(' ') + '" onclick="selectDate(\'' + ds + '\')">'
-        + '<span class="cal-day">' + day + '</span>'
-        + '<span class="cal-mark">' + mark + '</span>'
-        + '</div>';
+      out += '<button class="' + cls.join(' ') + '" onclick="selectDate(\'' + ds + '\')" aria-label="' + ds + '">'
+        + '<span class="cal-day num">' + day + '</span>'
+        + '<span class="cal-dot-slot">' + dot + '</span>'
+        + '</button>';
     }
     out += '</div>';
     return out;
   }
 
-  function buildDetailHtml(d) {
+  function buildDayDetailHtml(d) {
     if (!state.selectedDate) {
-      return '<div class="detail-box"><div style="color:#64748b;font-size:12px;">달력에서 날짜를 누르면 그날의 학습 요약이 표시됩니다.</div></div>';
+      return '<div class="empty-state"><strong>날짜를 선택해 주세요</strong>달력에서 날짜를 누르면 해당 일자의 상세 기록이 열립니다.</div>';
     }
     const rec = d.calendar[state.selectedDate];
     if (!rec) {
-      return '<div class="detail-box"><div class="detail-date"><span>' + esc(state.selectedDate) + '</span><span class="badge b-none">기록 없음</span></div>'
-        + '<div class="detail-row">제출된 학습 로그가 없습니다.</div></div>';
+      return '<div class="sec-head"><h2 class="sec-title num">' + esc(state.selectedDate) + '</h2><span class="badge b-neutral">기록 없음</span></div>'
+        + '<div class="empty-state" style="padding:24px 0;">이 날짜에 제출된 학습 기록이 없습니다.</div>';
     }
-    const quiz = rec.quizTotal ? (rec.quizCorrect + '/' + rec.quizTotal + ' (' + Math.round((rec.quizCorrect / rec.quizTotal) * 100) + '%)') : '미응시';
+
+    const quiz = rec.quizTotal
+      ? (rec.quizCorrect + '/' + rec.quizTotal + ' (' + Math.round((rec.quizCorrect / rec.quizTotal) * 100) + '%)')
+      : '미응시';
     const grams = rec.grammars || [];
     const words = rec.words || [];
-    return '<div class="detail-box">'
-      + '<div class="detail-date"><span>' + esc(state.selectedDate) + ' · ' + esc(rec.topic || '학습 기록') + '</span><span>' + levelBadge(rec.level) + ' ' + statusBadge(rec.status) + '</span></div>'
-      + '<div class="detail-row">📊 <b>객관 지표:</b> 퀴즈 ' + quiz + ' · 단어 ' + words.length + '개 · 형광펜 ' + (rec.highlightCount ?? '-') + '문장' + (rec.submittedAt ? ' · ' + rec.submittedAt : '') + '</div>'
-      + (rec.good ? '<div class="detail-row">👍 <b>잘한 점:</b> ' + esc(rec.good) + '</div>' : '')
-      + (rec.improve ? '<div class="detail-row">🔧 <b>보완점:</b> ' + esc(rec.improve) + '</div>' : '')
-      + buildExpandedDetailsHtml(grams, words, state.showAllDayWords, true)
-      + '</div>';
-  }
+    const errItems = grams.filter(g => g.type === '오류');
 
-  function buildExpandedDetailsHtml(grams, words, showAllWords, allowToggle) {
-    let out = '';
-    // 문법 상세 (오류 먼저 표시 + 오답 상세 박스)
-    if (grams && grams.length) {
+    let out = '<div class="sec-head">'
+      + '<div><h2 class="sec-title">' + esc(rec.topic || '학습 기록') + '</h2>'
+      + '<div class="mistake-meta num">' + esc(state.selectedDate) + (rec.submittedAt ? ' · ' + esc(rec.submittedAt) + ' 기록' : '') + '</div></div>'
+      + '<div style="display:inline-flex;gap:6px;">' + levelBadge(rec.level) + attStatusBadge(rec.status) + '</div>'
+      + '</div>';
+
+    out += '<div class="stat-inline num">'
+      + '<span>퀴즈 <strong>' + quiz + '</strong></span>'
+      + '<span>공부 단어 <strong>' + words.length + '개</strong></span>'
+      + '<span>형광펜 <strong>' + (rec.highlightCount ?? '-') + '문장</strong></span>'
+      + '<span>문법 오류 <strong>' + errItems.length + '건</strong></span>'
+      + '</div>';
+
+    out += '<div class="kv-list">'
+      + (rec.good ? '<div class="kv-row"><span class="kv-key">잘한 점</span><span class="kv-val">' + esc(rec.good) + '</span></div>' : '')
+      + (rec.improve ? '<div class="kv-row"><span class="kv-key">보완할 점</span><span class="kv-val">' + esc(rec.improve) + '</span></div>' : '')
+      + '</div>';
+
+    // 다룬 문법 + 오답 상세
+    if (grams.length) {
       const rank = { '오류': 0, '복습통과': 1, '노출': 2 };
       const sorted = grams.slice().sort((a, b) => (rank[a.type] ?? 2) - (rank[b.type] ?? 2));
-      const errItems = sorted.filter(g => g.type === '오류');
-      out += '<div class="sub-sec">'
-        + '<div class="sub-title"><span>📘 다룬 문법 (' + sorted.length + '건 · 오류 ' + errItems.length + '건)</span></div>'
+      out += '<div class="divider-sec">'
+        + '<div class="sub-label"><span>다룬 문법 (' + sorted.length + '건)</span></div>'
         + '<div class="chip-wrap">';
       sorted.forEach(g => {
         const label = g.tag + (g.sub ? ' › ' + g.sub : '');
-        if (g.type === '오류') out += '<span class="chip b-err">🔴 오류: ' + esc(label) + '</span>';
-        else if (g.type === '복습통과') out += '<span class="chip b-pass">✅ 복습통과: ' + esc(label) + '</span>';
-        else out += '<span class="chip b-exp">⚪ ' + esc(label) + '</span>';
+        if (g.type === '오류') out += '<span class="chip b-focus">오류 · ' + esc(label) + '</span>';
+        else if (g.type === '복습통과') out += '<span class="chip b-resolved">복습통과 · ' + esc(label) + '</span>';
+        else out += '<span class="chip b-neutral">' + esc(label) + '</span>';
       });
       out += '</div>';
 
-      // 해당 날짜 오답 상세 표시
       errItems.forEach(g => {
         if (g.sentence || g.reason || g.tip) {
           const label = g.tag + (g.sub ? ' › ' + g.sub : '');
-          out += '<div class="day-err-box">'
-            + '<div class="day-err-head">🔴 오답 상세 · ' + esc(label) + '</div>'
-            + (g.sentence ? '<div class="day-err-sent">“' + esc(g.sentence) + '”</div>' : '')
-            + (g.reason ? '<div class="day-err-line"><b>원인:</b> ' + esc(g.reason) + '</div>' : '')
-            + (g.tip ? '<div class="day-err-line"><b>해결:</b> ' + esc(g.tip) + '</div>' : '')
+          out += '<div class="stack-md" style="margin-top:14px;">'
+            + (g.sentence ? '<div class="sentence-quote"><span class="q-meta">이날 틀린 문장 · ' + esc(label) + '</span><span class="q-text">“' + esc(g.sentence) + '”</span></div>' : '')
+            + '<div class="kv-list">'
+            + (g.reason ? '<div class="kv-row"><span class="kv-key">오류 원인</span><span class="kv-val">' + esc(g.reason) + '</span></div>' : '')
+            + (g.tip ? '<div class="kv-row"><span class="kv-key">해결 포인트</span><span class="kv-val">' + esc(g.tip) + '</span></div>' : '')
+            + '</div>'
             + '</div>';
         }
       });
       out += '</div>';
     }
-    // 단어 상세
-    if (words && words.length) {
-      const limit = showAllWords ? words.length : Math.min(6, words.length);
-      out += '<div class="sub-sec">'
-        + '<div class="sub-title"><span>📝 이날 공부한 단어 (' + words.length + '개)</span>'
-        + (allowToggle && words.length > 6
-          ? '<button class="toggle-btn" onclick="toggleDayWords()">' + (showAllWords ? '접기 ▴' : '전체 ' + words.length + '개 보기 ▾') + '</button>'
+
+    // 이날 공부한 단어
+    if (words.length) {
+      const limit = state.showAllDayWords ? words.length : Math.min(8, words.length);
+      out += '<div class="divider-sec">'
+        + '<div class="sub-label"><span>이날 공부한 단어 (' + words.length + '개)</span>'
+        + (words.length > 8
+          ? '<button class="link-btn" onclick="toggleDayWords()">' + (state.showAllDayWords ? '접기' : '전체 ' + words.length + '개 보기') + '</button>'
           : '')
-        + '</div><div class="word-grid">';
+        + '</div>'
+        + '<div class="word-mini-grid">';
       for (let i = 0; i < limit; i++) {
         const w = words[i];
-        out += '<div class="word-mini"><b>' + esc(w.word) + '</b><span>' + esc(w.meaning) + ' · ' + esc(w.status) + '</span></div>';
+        out += '<div class="word-mini"><b>' + esc(w.word) + '</b><span>' + esc(w.meaning) + '</span></div>';
       }
       out += '</div></div>';
     }
+
     return out;
   }
 
-  function kpiCard(label, val, sub) {
-    return '<div class="kpi"><div class="kpi-label">' + label + '</div><div class="kpi-val">' + val + '</div><div class="kpi-sub">' + sub + '</div></div>';
+  /* ───────────────────────── PAGE 3: 오답노트 & 해결 로드맵 ───────────────────────── */
+  function renderMistakesPage(d) {
+    const ma = getMA(d);
+    const ms = ma.summary;
+    const patterns = ma.patterns || [];
+    const unresolved = ms.focusCount + ms.checkingCount;
+    const dDay = ms.daysUntilReview === 0
+      ? '오늘 토요일 정기 복습일'
+      : ('다음 주간복습 ' + (ms.nextReviewDate ? ms.nextReviewDate.slice(5) : '') + ' 토 (D-' + ms.daysUntilReview + ')');
+
+    let out = '<div class="page-head">'
+      + '<div><h1 class="page-title">오답노트 및 해결 로드맵</h1>'
+      + '<p class="page-sub num">' + esc(dDay) + ' · 최근 30일 기준</p></div>'
+      + (unresolved > 0
+        ? '<button class="btn-primary" onclick="copyWeeklyReviewPrompt()">' + ICONS.copy + '<span>미해결 ' + unresolved + '건 복습 문구 복사</span></button>'
+        : '')
+      + '</div>';
+
+    // 상태 필터 + 자동 극복 안내
+    const filters = [
+      { id: 'all', label: '전체 (' + patterns.length + ')' },
+      { id: 'focus', label: '집중 해결 (' + ms.focusCount + ')' },
+      { id: 'checking', label: '재확인 중 (' + ms.checkingCount + ')' },
+      { id: 'resolved', label: '극복 완료 (' + ms.resolvedCount + ')' },
+    ];
+
+    out += '<div class="toolbar">'
+      + '<div class="filter-row">'
+      + filters.map(f => '<button class="filter-chip ' + (state.mistakeFilter === f.id ? 'active' : '') + '" onclick="setMistakeFilter(\'' + f.id + '\')">' + f.label + '</button>').join('')
+      + '</div>'
+      + '</div>';
+
+    out += '<details class="guide">'
+      + '<summary><span>오답 자동 극복 판정 기준 안내</span><span style="color:var(--muted);font-weight:600;font-size:12px;">펼쳐보기</span></summary>'
+      + '<div class="guide-body">'
+      + '<div>• <strong>집중 해결 (0/2):</strong> 틀린 뒤 아직 오류 없이 통과한 기록이 없는 문법입니다.</div>'
+      + '<div>• <strong>재확인 중 (1/2):</strong> 이후 독해 지문이나 복습에서 1회 오류 없이 통과했습니다. 1회만 더 통과하면 완료됩니다.</div>'
+      + '<div>• <strong>극복 완료 (2/2):</strong> 오류 이후 2회 연속 오류 없이 통과하면 자동으로 극복 완료로 전환됩니다.</div>'
+      + '</div></details>';
+
+    const filtered = patterns.filter(p => state.mistakeFilter === 'all' || p.status === state.mistakeFilter);
+    if (!filtered.length) {
+      out += '<div class="panel"><div class="empty-state"><strong>해당 상태의 오답이 없습니다</strong>다른 필터를 선택하거나 다음 학습 기록을 기다려 주세요.</div></div>';
+      return out;
+    }
+
+    filtered.forEach(p => {
+      const ex = p.latestExample;
+      let segs = '';
+      for (let i = 0; i < (p.requiredPasses || 2); i++) {
+        segs += '<span class="step-seg ' + (i < p.passes ? 'done' : '') + '"></span>';
+      }
+
+      out += '<article class="mistake-card">'
+        + '<div class="mistake-top">'
+        + '  <div>'
+        + '    <span class="mistake-title">' + esc(p.tag) + '</span>'
+        + (p.sub ? '<span class="mistake-sub">› ' + esc(p.sub) + '</span>' : '')
+        + '    <div class="mistake-meta num">'
+        + '      <span>오류 <strong>' + p.err + '회</strong> / 등장 ' + p.exp + '회 (' + p.errRate + '%)</span>'
+        + '      <span>최근 ' + esc(p.lastErrDate) + '</span>'
+        + '      <span class="mastery-meter">극복 <span class="step-bar">' + segs + '</span> ' + p.passes + '/' + (p.requiredPasses || 2) + '</span>'
+        + '    </div>'
+        + '  </div>'
+        + '  ' + statusBadgeMistake(p.status, p.passes, p.requiredPasses)
+        + '</div>';
+
+      if (ex && ex.sentence) {
+        out += '<div class="sentence-quote">'
+          + '<span class="q-meta num">틀린 문장 · ' + esc(ex.date) + (ex.topic ? ' (' + esc(ex.topic) + ')' : '') + '</span>'
+          + '<span class="q-text">“' + esc(ex.sentence) + '”</span>'
+          + '</div>';
+      }
+
+      out += '<div class="kv-list">'
+        + '<div class="kv-row"><span class="kv-key">오류 원인</span><span class="kv-val">' + esc((ex && ex.reason) || p.guideTrap) + '</span></div>'
+        + '<div class="kv-row"><span class="kv-key">다시 볼 핵심</span><span class="kv-val">' + esc((ex && ex.tip) || p.guideHabit) + '</span></div>'
+        + '</div>';
+
+      out += '<div class="prescription-strip">'
+        + '<strong>빨간펜 독해 습관 처방:</strong> ' + esc(p.guideHabit) + '<br/>'
+        + '<strong>주간 훈련 방법:</strong> ' + esc(p.guideDrill)
+        + '</div>';
+
+      out += '<div class="mistake-foot">'
+        + '<span class="plan-note">' + esc(p.nextAction) + '</span>'
+        + '<button class="btn-secondary" onclick="copySingleReviewPrompt(\'' + escJs(p.key) + '\')">' + ICONS.copy + '<span>이 문법 복습 복사</span></button>'
+        + '</div>'
+        + '</article>';
+    });
+
+    return out;
   }
+
+  /* ───────────────────────── PAGE 4: 단어장 ───────────────────────── */
+  function renderWordsPage(d) {
+    const s = d.summary;
+    const dueCnt = (d.dueWords || []).length;
+
+    let out = '<div class="page-head">'
+      + '<div><h1 class="page-title">단어장 및 복습 일정</h1>'
+      + '<p class="page-sub num">누적 ' + s.totalWords + '개 · 암기완료 ' + s.masteredWords + '개 · 오늘 복습 예정 ' + dueCnt + '개</p></div>'
+      + '<div class="seg-control">'
+      + '  <button class="seg-btn ' + (state.wordMode === 'due' ? 'active' : '') + '" onclick="setWordMode(\'due\')">오늘 복습 (' + dueCnt + ')</button>'
+      + '  <button class="seg-btn ' + (state.wordMode === 'all' ? 'active' : '') + '" onclick="setWordMode(\'all\')">전체 단어장 (' + s.totalWords + ')</button>'
+      + '</div>'
+      + '</div>';
+
+    out += '<details class="guide">'
+      + '<summary><span>단어 자동 복습 주기 안내 (1 → 3 → 7 → 14 → 30일)</span><span style="color:var(--muted);font-weight:600;font-size:12px;">펼쳐보기</span></summary>'
+      + '<div class="guide-body">'
+      + '<div>• <strong>미암기 (0/5):</strong> 새로 등록된 단어로, 다음 날 수업 마무리 퀴즈에 복습 출제됩니다.</div>'
+      + '<div>• <strong>복습중 (1~4/5):</strong> 퀴즈에서 맞힐 때마다 복습 간격이 1 → 3 → 7 → 14 → 30일로 늘어납니다.</div>'
+      + '<div>• <strong>암기완료 (5/5):</strong> 5회 연속 정답 시 졸업하며, 중간에 틀리면 0단계로 돌아가 다음 날 다시 복습합니다.</div>'
+      + '</div></details>';
+
+    if (state.wordMode === 'due') {
+      if (!dueCnt) {
+        out += '<div class="panel"><div class="empty-state"><strong>오늘 복습할 단어가 없습니다</strong>모든 복습 일정을 마쳤습니다.</div></div>';
+      } else {
+        out += '<div class="word-table">' + (d.dueWords || []).map(wordRowHtml).join('') + '</div>';
+      }
+      return out;
+    }
+
+    // 전체 단어장 검색 + 상태 필터
+    const wFilters = ['all', '미암기', '복습중', '암기완료'];
+    out += '<div class="toolbar">'
+      + '<div class="search-wrap">' + ICONS.search
+      + '  <input class="search-input" type="search" placeholder="영어 단어 또는 뜻 검색..." value="' + esc(state.search) + '" oninput="state.search=this.value; renderWordList()">'
+      + '</div>'
+      + '<div class="filter-row">'
+      + wFilters.map(f => '<button class="filter-chip ' + (state.wordFilter === f ? 'active' : '') + '" onclick="setWordFilter(\'' + f + '\')">' + (f === 'all' ? '전체' : f) + '</button>').join('')
+      + '</div>'
+      + '</div>';
+
+    out += '<div id="wordListWrap">' + buildWordListHtml() + '</div>';
+    return out;
+  }
+
+  function renderWordList() {
+    // 필터 칩 활성 상태 동기화
+    document.querySelectorAll('.filter-chip').forEach(btn => {
+      const txt = btn.textContent;
+      const isMatch = (state.wordFilter === 'all' && txt === '전체') || txt === state.wordFilter;
+      btn.classList.toggle('active', isMatch);
+    });
+    const el = document.getElementById('wordListWrap');
+    if (el) el.innerHTML = buildWordListHtml();
+  }
+
+  function buildWordListHtml() {
+    const q = (state.search || '').trim().toLowerCase();
+    const list = (state.data.allWords || []).filter(w => {
+      const matchSearch = !q || w.word.toLowerCase().includes(q) || w.meaning.toLowerCase().includes(q);
+      const matchStatus = state.wordFilter === 'all'
+        || w.status === state.wordFilter
+        || (state.wordFilter === '미암기' && w.status === '복습필요');
+      return matchSearch && matchStatus;
+    });
+    if (!list.length) {
+      return '<div class="panel"><div class="empty-state"><strong>일치하는 단어가 없습니다</strong>검색어나 상태 필터를 변경해 보세요.</div></div>';
+    }
+    return '<div class="word-table">' + list.map(wordRowHtml).join('') + '</div>';
+  }
+
+  function wordRowHtml(w) {
+    const stCls = w.status === '암기완료' ? 'b-resolved' : (w.status === '복습중' ? 'b-checking' : 'b-neutral');
+    return '<div class="word-row">'
+      + '<div class="word-main">'
+      + '  <span class="word-en">' + esc(w.word) + '</span>'
+      + '  <span class="word-ko">' + esc(w.meaning) + '</span>'
+      + '</div>'
+      + '<div class="word-right">'
+      + '  <span class="badge ' + stCls + '">' + esc(w.status) + '</span>'
+      + '  <span class="word-meta num">단계 ' + w.stage + '/5 · 모름 ' + w.wrongCount + '회' + (w.nextReview ? ' · 복습 ' + esc(w.nextReview.slice(5)) : '') + '</span>'
+      + '</div>'
+      + '</div>';
+  }
+
+  /* ───────────────────────── Helpers ───────────────────────── */
+  function cleanStatusText(st) {
+    if (st === 'resolved') return '극복 완료';
+    if (st === 'checking') return '재확인 중';
+    return '집중 해결';
+  }
+
+  function statusBadgeMistake(st, passes, req) {
+    if (st === 'resolved') return '<span class="badge b-resolved">극복 완료</span>';
+    if (st === 'checking') return '<span class="badge b-checking num">재확인 중 (' + passes + '/' + (req || 2) + ')</span>';
+    return '<span class="badge b-focus">집중 해결</span>';
+  }
+
   function levelBadge(lv) {
     if (!lv) return '';
     if (lv.indexOf('상') >= 0) return '<span class="badge b-high">이해도 상</span>';
     if (lv.indexOf('중') >= 0) return '<span class="badge b-mid">이해도 중</span>';
     if (lv.indexOf('하') >= 0) return '<span class="badge b-low">이해도 하</span>';
-    return '<span class="badge b-none">이해도 ' + esc(lv) + '</span>';
+    return '<span class="badge b-neutral">이해도 ' + esc(lv) + '</span>';
   }
-  function statusBadge(s) {
-    if (s === 'complete') return '<span class="badge b-complete">🟢 완료</span>';
-    return '<span class="badge b-partial">🟡 부분</span>';
+
+  function attStatusBadge(s) {
+    if (s === 'complete') return '<span class="badge b-complete">완료</span>';
+    return '<span class="badge b-partial">부분</span>';
   }
+
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
   function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
   function escJs(s) { return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
@@ -813,4 +2075,4 @@
   loadData();
 </script>
 </body>
-</html>
+  </html>
