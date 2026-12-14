@@ -20,16 +20,25 @@
     --border: #e2e8f0;
     --accent: #2563eb;
     --accent-soft: #eff6ff;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --red-border: #fecaca;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --amber-border: #fde68a;
+    --green: #16a34a;
+    --green-soft: #f0fdf4;
+    --green-border: #bbf7d0;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
     background: var(--bg);
     color: var(--text);
-    line-height: 1.45;
-    padding: env(safe-area-inset-top) 0 calc(36px + env(safe-area-inset-bottom));
+    line-height: 1.48;
+    padding: env(safe-area-inset-top) 0 calc(48px + env(safe-area-inset-bottom));
   }
-  .wrap { max-width: 520px; margin: 0 auto; padding: 14px; }
+  .wrap { max-width: 540px; margin: 0 auto; padding: 14px; }
   header {
     display: flex; align-items: center; justify-content: space-between;
     margin-bottom: 12px;
@@ -57,9 +66,9 @@
     padding: 14px; margin-bottom: 12px;
   }
   .card-head {
-    display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; flex-wrap: wrap;
   }
-  .card-title { font-size: 15px; font-weight: 700; }
+  .card-title { font-size: 15px; font-weight: 800; letter-spacing: -0.2px; }
   .month-nav { display: flex; align-items: center; gap: 8px; }
   .month-label { font-size: 14px; font-weight: 700; min-width: 82px; text-align: center; }
   .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
@@ -86,7 +95,7 @@
   .detail-date { font-weight: 700; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
   .detail-row { margin-top: 4px; color: #334155; }
   .badge {
-    display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap;
   }
   .b-complete { background: #dcfce7; color: #166534; }
   .b-partial { background: #fef3c7; color: #92400e; }
@@ -96,6 +105,11 @@
   .b-low { background: #fee2e2; color: #b91c1c; }
   .b-err { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
   .b-exp { background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; }
+  .b-pass { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+  .b-focus { background: var(--red-soft); color: var(--red); border: 1px solid var(--red-border); }
+  .b-checking { background: var(--amber-soft); color: #b45309; border: 1px solid var(--amber-border); }
+  .b-resolved { background: var(--green-soft); color: #15803d; border: 1px solid var(--green-border); }
+  .b-schedule { background: var(--accent-soft); color: #1d4ed8; border: 1px solid #bfdbfe; }
   .sub-sec { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border); }
   .sub-title { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
   .chip-wrap { display: flex; flex-wrap: wrap; gap: 5px; }
@@ -110,25 +124,123 @@
   }
   .info-box {
     background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a;
-    border-radius: 10px; padding: 8px 10px; font-size: 11.5px; margin-bottom: 10px; line-height: 1.5;
+    border-radius: 10px; padding: 9px 11px; font-size: 11.5px; margin-bottom: 10px; line-height: 1.52;
   }
-  .clickable-card { cursor: pointer; border-radius: 10px; padding: 10px 6px; margin: 0 -6px; transition: background .15s; }
-  .clickable-card:hover { background: #f8fafc; }
-  .bar-item { margin-bottom: 10px; }
-  .bar-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
-  .bar-sub { font-size: 11px; color: var(--muted); }
-  .bar-track { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
-  .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
-  .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+
+  /* 오답 분석 & 해결 로드맵 */
+  .summary-strip {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 11px;
+  }
+  .strip-cell {
+    border-radius: 11px; padding: 8px 6px; text-align: center; border: 1px solid var(--border); background: #f8fafc;
+  }
+  .strip-cell.focus { background: var(--red-soft); border-color: var(--red-border); color: #991b1b; }
+  .strip-cell.checking { background: var(--amber-soft); border-color: var(--amber-border); color: #92400e; }
+  .strip-cell.resolved { background: var(--green-soft); border-color: var(--green-border); color: #166534; }
+  .strip-num { font-size: 17px; font-weight: 800; line-height: 1.2; }
+  .strip-lbl { font-size: 11px; font-weight: 600; margin-top: 2px; }
+
+  .pat-card {
+    border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; margin-bottom: 9px;
+    background: #fff; transition: border-color .15s, box-shadow .15s;
+  }
+  .pat-card.focus { border-left: 4px solid var(--red); }
+  .pat-card.checking { border-left: 4px solid var(--amber); }
+  .pat-card.resolved { border-left: 4px solid var(--green); opacity: 0.92; }
+  .pat-head { cursor: pointer; }
+  .pat-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .pat-name { font-size: 13.5px; font-weight: 800; color: var(--text); }
+  .pat-sub { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  .pat-metrics {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-top: 6px; font-size: 11.5px; color: var(--muted); flex-wrap: wrap;
+  }
+  .bar-track { height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 5px; }
+  .bar-fill { height: 100%; border-radius: 999px; }
+  .bar-fill.focus { background: var(--red); }
+  .bar-fill.checking { background: var(--amber); }
+  .bar-fill.resolved { background: var(--green); }
+  .pass-dots { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: var(--text); }
+  .dot {
+    width: 9px; height: 9px; border-radius: 50%; display: inline-block;
+    border: 1.5px solid #cbd5e1; background: #fff;
+  }
+  .dot.filled { background: var(--green); border-color: var(--green); }
+
+  .pat-body {
+    margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border);
+    font-size: 12.5px; display: flex; flex-direction: column; gap: 7px;
+  }
+  .quote-box {
+    background: #f8fafc; border: 1px solid var(--border); border-left: 3px solid var(--accent);
+    border-radius: 8px; padding: 7px 10px; font-size: 12.5px; color: #0f172a;
+    font-family: Georgia, "Times New Roman", serif;
+  }
+  .quote-box .q-lbl {
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    font-size: 10.5px; font-weight: 700; color: var(--muted); display: block; margin-bottom: 2px;
+  }
+  .diag-row { display: flex; gap: 6px; align-items: flex-start; line-height: 1.48; color: #334155; }
+  .diag-row b { color: var(--text); white-space: nowrap; }
+  .habit-box {
+    background: #f0fdf4; border: 1px solid #bbf7d0; color: #14532d;
+    border-radius: 9px; padding: 8px 10px; font-size: 12px; line-height: 1.48;
+  }
+  .action-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-top: 2px; flex-wrap: wrap;
+  }
+  .plan-text { font-size: 11.5px; color: var(--muted); flex: 1; min-width: 160px; }
+  .btn-copy {
+    border: 1px solid #bfdbfe; background: var(--accent-soft); color: #1d4ed8;
+    border-radius: 9px; padding: 6px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-copy:active { transform: scale(0.97); }
+  .btn-copy-primary {
+    width: 100%; border: none; background: var(--accent); color: #fff;
+    border-radius: 11px; padding: 10px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    margin-top: 4px; display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-copy-primary:active { transform: scale(0.99); opacity: 0.92; }
+
+  /* 날짜 상세 내 컴팩트 오답 박스 */
+  .day-err-box {
+    margin-top: 7px; padding: 8px 10px; border-radius: 9px;
+    background: #fff; border: 1px solid var(--red-border); font-size: 12px;
+  }
+  .day-err-head { font-weight: 700; color: #991b1b; margin-bottom: 3px; }
+  .day-err-sent { font-style: italic; color: #0f172a; margin-bottom: 3px; }
+  .day-err-line { color: #334155; margin-top: 2px; }
+
+  /* 하단 탭 & 필터 */
+  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 10px; }
   .tab {
-    flex: 1; padding: 8px 6px; border-radius: 10px; border: 1px solid var(--border);
-    background: #f8fafc; font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer;
+    padding: 8px 4px; border-radius: 10px; border: 1px solid var(--border);
+    background: #f8fafc; font-size: 11.5px; font-weight: 700; color: var(--muted); cursor: pointer;
+    text-align: center;
   }
   .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .filter-row { display: flex; gap: 5px; margin-bottom: 10px; flex-wrap: wrap; }
+  .filter-chip {
+    border: 1px solid var(--border); background: #f8fafc; color: var(--muted);
+    border-radius: 999px; padding: 4px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+  }
+  .filter-chip.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+  .clickable-card { cursor: pointer; border-radius: 10px; padding: 10px 6px; margin: 0 -6px; transition: background .15s; }
+  .clickable-card:hover { background: #f8fafc; }
   .list-item {
     padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px;
   }
   .list-item:last-child { border-bottom: none; }
+  .note-card {
+    border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; margin-bottom: 9px; background: #fff;
+  }
+  .note-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+  .note-title { font-weight: 800; font-size: 13px; }
+  .note-meta { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+
   .word-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
   .word-en { font-weight: 800; font-size: 15px; }
   .word-ko { color: #334155; margin-top: 2px; }
@@ -144,6 +256,15 @@
     background: #fef2f2; color: #991b1b; border: 1px solid #fecaca;
     border-radius: 12px; padding: 10px 12px; font-size: 12px; margin-bottom: 12px;
   }
+  .toast {
+    position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(20px);
+    background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 700; box-shadow: 0 8px 24px rgba(15, 23, 42, .25);
+    opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 100;
+    max-width: calc(100vw - 28px); text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
 </head>
 <body>
@@ -159,12 +280,26 @@
   <div id="errBox"></div>
   <div id="app"><div class="loading">학습 기록을 불러오는 중...</div></div>
 </div>
+<div id="toast" class="toast"></div>
 
 <script>
   const API_URL = 'https://script.google.com/macros/s/AKfycbwjRI6Hpey0bvmWxsYiJPk0qJxgpKSdMhtNmol8D0UZOFIx31v7XhMB_a39OPs_Ry8/exec';
-  const CACHE_KEY = 'eng_tutor_dash_cache_v2';
+  const CACHE_KEY = 'eng_tutor_dash_cache_v3';
 
-  let state = { year: null, month: null, data: null, selectedDate: null, tab: 'recent', search: '', showAllDayWords: false, expandedLogDate: null };
+  let state = {
+    year: null,
+    month: null,
+    data: null,
+    selectedDate: null,
+    tab: 'mistakes',        // mistakes | recent | due | words
+    mistakeFilter: 'all',   // all | focus | checking | resolved
+    expandedPattern: '__auto__',
+    search: '',
+    showAllDayWords: false,
+    expandedLogDate: null,
+  };
+
+  let toastTimer = null;
 
   // 캐시된 최근 화면이 있으면 즉시 표시 후 백그라운드 갱신
   try {
@@ -173,7 +308,8 @@
       state.year = cached.year;
       state.month = cached.month;
       state.data = cached;
-      state.selectedDate = cached.calendar[cached.todayStr] ? cached.todayStr : null;
+      const dates = Object.keys(cached.calendar || {}).sort();
+      state.selectedDate = cached.calendar[cached.todayStr] ? cached.todayStr : (dates.length ? dates[dates.length - 1] : null);
       document.getElementById('updatedAt').textContent = cached.summary.updatedAt;
       render();
     }
@@ -201,6 +337,10 @@
       if (!state.selectedDate || !state.selectedDate.startsWith(res.year + '-' + pad(res.month))) {
         const dates = Object.keys(res.calendar || {}).sort();
         state.selectedDate = res.calendar[res.todayStr] ? res.todayStr : (dates.length ? dates[dates.length - 1] : null);
+      }
+      if (state.expandedPattern === '__auto__') {
+        const patterns = (res.mistakeAnalysis && res.mistakeAnalysis.patterns) || [];
+        state.expandedPattern = patterns.length ? patterns[0].key : null;
       }
       document.getElementById('updatedAt').textContent = res.summary.updatedAt;
       if (y === undefined && m === undefined) {
@@ -237,6 +377,11 @@
     render();
   }
 
+  function togglePattern(key) {
+    state.expandedPattern = state.expandedPattern === key ? null : key;
+    render();
+  }
+
   function toggleLogDetail(dateStr) {
     state.expandedLogDate = state.expandedLogDate === dateStr ? null : dateStr;
     render();
@@ -247,20 +392,100 @@
     render();
   }
 
+  function setMistakeFilter(f) {
+    state.mistakeFilter = f;
+    render();
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  async function copyText(text, successMsg) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      showToast(successMsg || '📋 복사 완료! 제미나이 영어-과외쌤에 붙여넣으세요');
+    } catch (e) {
+      window.prompt('아래 복습 문구를 복사해서 제미나이 영어-과외쌤에 붙여넣으세요:', text);
+    }
+  }
+
+  function copySingleReviewPrompt(patternKey) {
+    const ma = state.data && state.data.mistakeAnalysis;
+    if (!ma) return;
+    const pat = (ma.patterns || []).find(p => p.key === patternKey);
+    const label = pat ? (pat.tag + (pat.sub ? ' > ' + pat.sub : '')) : patternKey;
+    const ex = pat && pat.latestExample;
+    let prompt = '선생님! 오답 복습할래요.\n';
+    prompt += '• 복습할 문법: [' + label + ']\n';
+    if (ex && ex.sentence) prompt += '• 전에 틀렸던 문장: "' + ex.sentence + '"\n';
+    if (ex && ex.reason) prompt += '• 헷갈렸던 이유: ' + ex.reason + '\n';
+    prompt += '핵심 포인트 1줄로 다시 짚어주시고, 비슷한 난이도의 중2 예문 2문제만 같이 연습해 주세요! 끝나면 캘린더 로그에 오답복습 결과도 기록해 주세요.';
+    copyText(prompt, '📋 [' + label + '] 복습 문구 복사 완료!');
+  }
+
+  function copyWeeklyReviewPrompt() {
+    const ma = state.data && state.data.mistakeAnalysis;
+    if (!ma) return;
+    const targets = (ma.patterns || []).filter(p => p.status !== 'resolved');
+    if (!targets.length) {
+      showToast('미해결 오답이 없어요 🎉');
+      return;
+    }
+    let prompt = '선생님! 이번 주 복습 시작할게요. 아래 미해결 오답들을 집중 복습하고 싶어요:\n';
+    targets.forEach((p, idx) => {
+      const label = p.tag + (p.sub ? ' > ' + p.sub : '');
+      const ex = p.latestExample;
+      prompt += (idx + 1) + '. [' + label + '] (' + p.statusLabel + ')';
+      if (ex && ex.sentence) prompt += ' — 예문: "' + ex.sentence + '"';
+      if (ex && ex.reason) prompt += ' / 원인: ' + ex.reason;
+      prompt += '\n';
+    });
+    prompt += '\n각 문법별로 핵심 1줄 정리 + 비슷한 짧은 새 문장 1~2문제씩 연습하고, 오늘 복습 단어도 함께 마무리 퀴즈로 봐주세요! 끝나면 캘린더 로그(오답복습 결과 포함)도 저장해 주세요.';
+    copyText(prompt, '📋 주간 복습 문구 복사 완료! 영어-과외쌤에 붙여넣으세요');
+  }
+
   function render() {
     const d = state.data;
     if (!d) return;
     const s = d.summary;
+    const ma = d.mistakeAnalysis || {
+      summary: { totalPatterns: 0, focusCount: 0, checkingCount: 0, resolvedCount: 0, totalNotes: 0, nextReviewDate: '', daysUntilReview: 0, masteryPasses: 2 },
+      patterns: [],
+      notes: [],
+    };
     const rate = s.monthElapsed > 0 ? Math.round((s.monthStudied / s.monthElapsed) * 100) : 0;
+    const unresolvedCnt = ma.summary.focusCount + ma.summary.checkingCount;
 
     let html = '';
+
+    // 1. 상단 KPI 4칸 (3초 요약)
     html += '<div class="kpi-grid">'
       + kpiCard('연속 학습', '🔥 ' + s.streak + '일', '일요일 휴식 허용')
       + kpiCard(d.month + '월 출석', s.monthStudied + ' / ' + s.monthElapsed + '일', '출석률 ' + rate + '% (🟢' + s.monthComplete + ' · 🟡' + s.monthPartial + ')')
-      + kpiCard('누적 단어', s.totalWords + '개', '암기완료 ' + s.masteredWords + '개')
-      + kpiCard('오늘 복습', s.dueCount + '개', s.dueCount > 0 ? '다음 수업 마무리 퀴즈' : '복습할 단어 없음')
+      + kpiCard('누적 단어', s.totalWords + '개', '암기완료 ' + s.masteredWords + '개 · 복습 ' + s.dueCount + '개')
+      + kpiCard('오답 해결 현황', unresolvedCnt + '건 남음',
+          unresolvedCnt > 0
+            ? ('🔴 집중 ' + ma.summary.focusCount + ' · 🟡 재확인 ' + ma.summary.checkingCount + ' · ✅ ' + ma.summary.resolvedCount)
+            : (ma.summary.resolvedCount > 0 ? '✅ ' + ma.summary.resolvedCount + '건 모두 극복 🎉' : '기록된 오답 없음'))
       + '</div>';
 
+    // 2. 월간 출석 달력 + 선택 날짜 상세
     html += '<div class="card">'
       + '<div class="card-head">'
       + '  <span class="card-title">월간 출석 달력</span>'
@@ -275,31 +500,21 @@
       + buildDetailHtml(d)
       + '</div>';
 
-    html += '<div class="card"><div class="card-head"><span class="card-title">최근 30일 취약 문법</span></div>';
-    if (!d.grammarTop.length) {
-      html += '<div class="empty-msg">아직 기록된 문법 오류가 없어요.</div>';
-    } else {
-      const maxErr = d.grammarTop[0].err || 1;
-      d.grammarTop.forEach(g => {
-        const pct = Math.max(12, Math.round((g.err / maxErr) * 100));
-        html += '<div class="bar-item">'
-          + '<div class="bar-top"><span><b>' + esc(g.tag) + '</b>'
-          + (g.mainSub ? ' <span class="bar-sub">(' + esc(g.mainSub) + ')</span>' : '')
-          + '</span><span><b>' + g.err + '회</b> <span class="bar-sub">/ 등장 ' + g.exp + '회</span></span></div>'
-          + '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div>'
-          + '</div>';
-      });
-    }
-    html += '</div>';
+    // 3. 취약 문법 분석 & 주기적 해결 로드맵 (고도화 핵심!)
+    html += buildMistakeRoadmapHtml(ma);
 
+    // 4. 하단 4탭 (오답노트 | 최근 기록 | 복습 단어 | 단어장)
     html += '<div class="card">'
       + '<div class="tabs">'
+      + '  <button class="tab ' + (state.tab === 'mistakes' ? 'active' : '') + '" onclick="setTab(\'mistakes\')">오답노트 (' + ma.notes.length + ')</button>'
       + '  <button class="tab ' + (state.tab === 'recent' ? 'active' : '') + '" onclick="setTab(\'recent\')">최근 기록</button>'
-      + '  <button class="tab ' + (state.tab === 'due' ? 'active' : '') + '" onclick="setTab(\'due\')">복습 단어 (' + d.dueWords.length + ')</button>'
+      + '  <button class="tab ' + (state.tab === 'due' ? 'active' : '') + '" onclick="setTab(\'due\')">복습 (' + d.dueWords.length + ')</button>'
       + '  <button class="tab ' + (state.tab === 'words' ? 'active' : '') + '" onclick="setTab(\'words\')">단어장 (' + s.totalWords + ')</button>'
       + '</div>';
 
-    if (state.tab === 'recent') {
+    if (state.tab === 'mistakes') {
+      html += buildMistakeNotesTabHtml(ma);
+    } else if (state.tab === 'recent') {
       if (!d.recentLogs.length) html += '<div class="empty-msg">아직 학습 기록이 없어요.</div>';
       else d.recentLogs.forEach(l => {
         const quiz = l.quizTotal ? ('퀴즈 ' + l.quizCorrect + '/' + l.quizTotal) : '퀴즈 미응시';
@@ -313,11 +528,11 @@
           + (l.good ? '  <div class="detail-row">👍 ' + esc(l.good) + '</div>' : '')
           + (l.improve ? '  <div class="detail-row">🔧 ' + esc(l.improve) + '</div>' : '')
           + '</div>'
-          + (isOpen ? buildExpandedDetailsHtml(l.grammars || [], l.words || [], true) : '')
+          + (isOpen ? buildExpandedDetailsHtml(l.grammars || [], l.words || [], true, false) : '')
           + '</div>';
       });
     } else if (state.tab === 'due') {
-      html += '<div class="info-box"><b>📌 복습 로직 안내</b><br/>'
+      html += '<div class="info-box"><b>📌 단어 복습 로직 안내</b><br/>'
         + '• <b>미암기(0/5)</b>: 처음 등록된 단어 (다음날 복습 출제)<br/>'
         + '• <b>복습중(1~4/5)</b>: 맞힐 때마다 <b>1→3→7→14→30일</b> 간격으로 연장<br/>'
         + '• <b>암기완료(5/5)</b>: 5회 연속 정답 시 졸업 (틀리면 0단계로 리셋)</div>';
@@ -330,6 +545,126 @@
     html += '</div>';
 
     document.getElementById('app').innerHTML = html;
+  }
+
+  function buildMistakeRoadmapHtml(ma) {
+    const ms = ma.summary;
+    const patterns = ma.patterns || [];
+    const dDayText = ms.daysUntilReview === 0
+      ? '오늘 토요일 정기 복습일!'
+      : ('다음 주간복습: ' + (ms.nextReviewDate ? ms.nextReviewDate.slice(5) : '토') + ' (D-' + ms.daysUntilReview + ')');
+
+    let out = '<div class="card">'
+      + '<div class="card-head">'
+      + '  <span class="card-title">🎯 취약 문법 분석 & 해결 로드맵</span>'
+      + '  <span class="badge b-schedule">🗓️ ' + esc(dDayText) + '</span>'
+      + '</div>';
+
+    if (!patterns.length) {
+      out += '<div class="empty-msg">최근 30일간 기록된 문법 오류가 없어요 👍</div></div>';
+      return out;
+    }
+
+    out += '<div class="summary-strip">'
+      + '<div class="strip-cell focus"><div class="strip-num">' + ms.focusCount + '</div><div class="strip-lbl">🔴 집중 해결</div></div>'
+      + '<div class="strip-cell checking"><div class="strip-num">' + ms.checkingCount + '</div><div class="strip-lbl">🟡 재확인 중</div></div>'
+      + '<div class="strip-cell resolved"><div class="strip-num">' + ms.resolvedCount + '</div><div class="strip-lbl">✅ 극복 완료</div></div>'
+      + '</div>';
+
+    patterns.forEach(p => {
+      const isOpen = state.expandedPattern === p.key;
+      const ex = p.latestExample;
+      const pct = Math.max(14, Math.min(100, p.errRate || 20));
+      let dots = '';
+      for (let i = 0; i < (p.requiredPasses || 2); i++) {
+        dots += '<span class="dot ' + (i < p.passes ? 'filled' : '') + '"></span>';
+      }
+
+      out += '<div class="pat-card ' + esc(p.status) + '">'
+        + '<div class="pat-head" onclick="togglePattern(\'' + escJs(p.key) + '\')">'
+        + '  <div class="pat-top">'
+        + '    <div><span class="pat-name">' + esc(p.tag) + '</span>'
+        + (p.sub ? ' <span class="pat-sub">› ' + esc(p.sub) + '</span>' : '')
+        + '    </div>'
+        + '    <span class="badge b-' + esc(p.status) + '">' + esc(p.statusLabel) + '</span>'
+        + '  </div>'
+        + '  <div class="pat-metrics">'
+        + '    <span>오류 <b>' + p.err + '회</b> / 등장 ' + p.exp + '회 (' + p.errRate + '%) · 최근 ' + esc(p.lastErrDate.slice(5)) + '</span>'
+        + '    <span class="pass-dots">극복 ' + dots + ' <span style="color:var(--accent);margin-left:4px;">' + (isOpen ? '▴' : '상세 ▾') + '</span></span>'
+        + '  </div>'
+        + '  <div class="bar-track"><div class="bar-fill ' + esc(p.status) + '" style="width:' + pct + '%"></div></div>'
+        + '</div>';
+
+      if (isOpen) {
+        out += '<div class="pat-body">';
+        if (ex && ex.sentence) {
+          out += '<div class="quote-box"><span class="q-lbl">📌 최근 틀린 문장 (' + esc(ex.date) + (ex.topic ? ' · ' + esc(ex.topic) : '') + ')</span>“' + esc(ex.sentence) + '”</div>';
+        }
+        out += '<div class="diag-row"><b>❓ 왜 틀렸나</b><span>' + esc((ex && ex.reason) || p.guideTrap) + '</span></div>';
+        out += '<div class="diag-row"><b>💡 다시 볼 핵심</b><span>' + esc((ex && ex.tip) || p.guideHabit) + '</span></div>';
+        out += '<div class="habit-box"><b>✏️ 빨간펜 독해 습관 처방:</b> ' + esc(p.guideHabit) + '<br/><b>🏋️ 주간 훈련:</b> ' + esc(p.guideDrill) + '</div>';
+        out += '<div class="action-row">'
+          + '<span class="plan-text">🔄 ' + esc(p.nextAction) + '</span>'
+          + '<button class="btn-copy" onclick="event.stopPropagation(); copySingleReviewPrompt(\'' + escJs(p.key) + '\')">📋 이 문법 복습 복사</button>'
+          + '</div>';
+        out += '</div>';
+      }
+      out += '</div>';
+    });
+
+    const unresolvedCnt = ms.focusCount + ms.checkingCount;
+    if (unresolvedCnt > 0) {
+      out += '<button class="btn-copy-primary" onclick="copyWeeklyReviewPrompt()">📋 미해결 오답 ' + unresolvedCnt + '건 · 제미나이 주간 복습 문구 복사</button>';
+    }
+    out += '</div>';
+    return out;
+  }
+
+  function buildMistakeNotesTabHtml(ma) {
+    const notes = ma.notes || [];
+    let out = '<div class="info-box"><b>📌 오답 자동 극복 로직</b><br/>'
+      + '• <b>🔴 집중 해결</b>: 틀린 뒤 아직 오류 없이 통과한 기록이 없음<br/>'
+      + '• <b>🟡 재확인 중</b>: 이후 독해·복습에서 <b>1회</b> 통과 (1번만 더 맞히면 졸업!)<br/>'
+      + '• <b>✅ 극복 완료</b>: 오류 이후 <b>2회 연속</b> 오류 없이 통과 시 자동 완료</div>';
+
+    const filters = [
+      { id: 'all', label: '전체 (' + notes.length + ')' },
+      { id: 'focus', label: '🔴 집중해결' },
+      { id: 'checking', label: '🟡 재확인' },
+      { id: 'resolved', label: '✅ 극복완료' },
+    ];
+    out += '<div class="filter-row">';
+    filters.forEach(f => {
+      out += '<button class="filter-chip ' + (state.mistakeFilter === f.id ? 'active' : '') + '" onclick="setMistakeFilter(\'' + f.id + '\')">' + f.label + '</button>';
+    });
+    out += '</div>';
+
+    const filtered = notes.filter(n => state.mistakeFilter === 'all' || n.status === state.mistakeFilter);
+    if (!filtered.length) {
+      out += '<div class="empty-msg">해당 조건의 오답 기록이 없어요.</div>';
+      return out;
+    }
+
+    filtered.forEach(n => {
+      const label = n.tag + (n.sub ? ' › ' + n.sub : '');
+      out += '<div class="note-card">'
+        + '<div class="note-head">'
+        + '  <span class="note-title">' + esc(label) + '</span>'
+        + '  <span class="badge b-' + esc(n.status) + '">' + esc(n.statusLabel) + '</span>'
+        + '</div>'
+        + '<div class="note-meta">' + esc(n.date) + (n.topic ? ' · ' + esc(n.topic) : '') + ' · 극복 통과 ' + n.passes + '/' + n.requiredPasses + '회</div>';
+      if (n.sentence) {
+        out += '<div class="quote-box" style="margin-bottom:7px;"><span class="q-lbl">틀린 문장</span>“' + esc(n.sentence) + '”</div>';
+      }
+      out += '<div class="diag-row" style="margin-bottom:4px;"><b>❓ 원인</b><span>' + esc(n.reason) + '</span></div>'
+        + '<div class="diag-row" style="margin-bottom:7px;"><b>💡 해결</b><span>' + esc(n.tip) + '</span></div>'
+        + '<div class="action-row">'
+        + '  <span class="plan-text">' + esc(n.nextAction) + '</span>'
+        + '  <button class="btn-copy" onclick="copySingleReviewPrompt(\'' + escJs(n.patternKey) + '\')">📋 이 오답 복습</button>'
+        + '</div>'
+        + '</div>';
+    });
+    return out;
   }
 
   function renderWordList() {
@@ -409,19 +744,35 @@
 
   function buildExpandedDetailsHtml(grams, words, showAllWords, allowToggle) {
     let out = '';
-    // 문법 상세 (오류 먼저 표시)
+    // 문법 상세 (오류 먼저 표시 + 오답 상세 박스)
     if (grams && grams.length) {
-      const sorted = grams.slice().sort((a, b) => (b.type === '오류' ? 1 : 0) - (a.type === '오류' ? 1 : 0));
-      const errCnt = sorted.filter(g => g.type === '오류').length;
+      const rank = { '오류': 0, '복습통과': 1, '노출': 2 };
+      const sorted = grams.slice().sort((a, b) => (rank[a.type] ?? 2) - (rank[b.type] ?? 2));
+      const errItems = sorted.filter(g => g.type === '오류');
       out += '<div class="sub-sec">'
-        + '<div class="sub-title"><span>📘 다룬 문법 (' + sorted.length + '건 · 오류 ' + errCnt + '건)</span></div>'
+        + '<div class="sub-title"><span>📘 다룬 문법 (' + sorted.length + '건 · 오류 ' + errItems.length + '건)</span></div>'
         + '<div class="chip-wrap">';
       sorted.forEach(g => {
-        const isErr = g.type === '오류';
         const label = g.tag + (g.sub ? ' › ' + g.sub : '');
-        out += '<span class="chip ' + (isErr ? 'b-err' : 'b-exp') + '">' + (isErr ? '🔴 오류: ' : '⚪ ') + esc(label) + '</span>';
+        if (g.type === '오류') out += '<span class="chip b-err">🔴 오류: ' + esc(label) + '</span>';
+        else if (g.type === '복습통과') out += '<span class="chip b-pass">✅ 복습통과: ' + esc(label) + '</span>';
+        else out += '<span class="chip b-exp">⚪ ' + esc(label) + '</span>';
       });
-      out += '</div></div>';
+      out += '</div>';
+
+      // 해당 날짜 오답 상세 표시
+      errItems.forEach(g => {
+        if (g.sentence || g.reason || g.tip) {
+          const label = g.tag + (g.sub ? ' › ' + g.sub : '');
+          out += '<div class="day-err-box">'
+            + '<div class="day-err-head">🔴 오답 상세 · ' + esc(label) + '</div>'
+            + (g.sentence ? '<div class="day-err-sent">“' + esc(g.sentence) + '”</div>' : '')
+            + (g.reason ? '<div class="day-err-line"><b>원인:</b> ' + esc(g.reason) + '</div>' : '')
+            + (g.tip ? '<div class="day-err-line"><b>해결:</b> ' + esc(g.tip) + '</div>' : '')
+            + '</div>';
+        }
+      });
+      out += '</div>';
     }
     // 단어 상세
     if (words && words.length) {
@@ -457,6 +808,7 @@
   }
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
   function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function escJs(s) { return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
 
   loadData();
 </script>
