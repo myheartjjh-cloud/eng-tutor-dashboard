@@ -553,7 +553,7 @@
 
 <script>
   const API_URL = 'https://script.google.com/macros/s/AKfycbwjRI6Hpey0bvmWxsYiJPk0qJxgpKSdMhtNmol8D0UZOFIx31v7XhMB_a39OPs_Ry8/exec';
-  const CACHE_KEY = 'eng_tutor_dash_cache_v5';
+  const CACHE_KEY = 'eng_tutor_dash_cache_v6';
   const STAR_KEY = 'eng_tutor_starred_notes_v1';
 
   const ICONS = {
@@ -1356,8 +1356,8 @@
     const dueCnt = (d.dueWords || []).length;
 
     let out = '<div class="page-head">'
-      + '<div><h1 class="page-title">단어장 및 예문 복습</h1>'
-      + '<p class="page-sub num">아이가 질문한 단어 ' + s.totalWords + '개 · 암기완료 ' + s.masteredWords + '개 · 오늘 복습 ' + dueCnt + '개</p></div>'
+      + '<div><h1 class="page-title">단어장 및 지문 문장 복습</h1>'
+      + '<p class="page-sub num">아이가 질문한 단어 ' + s.totalWords + '개 · 각 단어 아래 실제 지문 문장과 해석이 함께 정리됩니다</p></div>'
       + '<div class="seg-control">'
       + '  <button class="seg-btn ' + (state.wordMode === 'due' ? 'active' : '') + '" onclick="setWordMode(\'due\')">오늘 복습 (' + dueCnt + ')</button>'
       + '  <button class="seg-btn ' + (state.wordMode === 'all' ? 'active' : '') + '" onclick="setWordMode(\'all\')">전체 단어장 (' + s.totalWords + ')</button>'
@@ -1427,12 +1427,20 @@
     const safeSent = esc(sentence);
     const cleanWord = String(word || '').trim();
     if (!cleanWord) return safeSent;
-    const escapedRe = cleanWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    // Match exact phrase or inflected single word (e.g., appreciate -> appreciated/appreciating, descendant -> descendants)
-    const pattern = cleanWord.indexOf(' ') >= 0
-      ? new RegExp('(' + escapedRe + ')', 'gi')
-      : new RegExp('\\b(' + escapedRe + '[a-z]{0,4})\\b', 'gi');
-    return safeSent.replace(pattern, '<mark class="hl-word">$1</mark>');
+    const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (cleanWord.indexOf(' ') >= 0) {
+      return safeSent.replace(new RegExp('(' + escRe(cleanWord) + ')', 'gi'), '<mark class="hl-word">$1</mark>');
+    }
+    let core = escRe(cleanWord);
+    if (cleanWord.length > 4 && /y$/i.test(cleanWord)) {
+      core = escRe(cleanWord.slice(0, -1)) + '(?:y|ies|ied|ying)';
+    } else if (cleanWord.length > 4 && /e$/i.test(cleanWord)) {
+      core = escRe(cleanWord.slice(0, -1)) + '(?:e|es|ed|ing|er|ers)?';
+    } else {
+      core = core + '(?:s|es|ed|ing|er|est|ly)?';
+    }
+    const re = new RegExp('\\b((?:un)?' + core + ')\\b', 'gi');
+    return safeSent.replace(re, '<mark class="hl-word">$1</mark>');
   }
 
   function wordCardHtml(w) {
@@ -1449,13 +1457,10 @@
     let out = '<article class="word-card ' + (state.hideMeaning ? 'quiz-interactive' : '') + '"'
       + (state.hideMeaning ? ' onclick="toggleRevealWord(\'' + escJs(wk) + '\')"' : '') + '>'
       + '<div class="word-head">'
-      + '  <div>'
-      + '    <div class="word-title-group">'
-      + '      <span class="word-en">' + esc(w.word) + '</span>'
-      + '      <span class="word-ko ' + (isMasked ? 'masked-text' : '') + '">' + esc(w.meaning) + '</span>'
+      + '  <div class="word-title-group">'
+      + '    <span class="word-en">' + esc(w.word) + '</span>'
+      + '    <span class="word-ko ' + (isMasked ? 'masked-text' : '') + '">' + esc(w.meaning) + '</span>'
       + (isMasked ? '<span class="peek-hint">탭해서 뜻 확인</span>' : '')
-      + '    </div>'
-      + '    <div class="word-origin num">' + originParts.map(p => '<span>' + esc(p) + '</span>').join('<span>·</span>') + '</div>'
       + '  </div>'
       + '  <span class="badge ' + stCls + '">' + esc(w.status) + '</span>'
       + '</div>';
@@ -1466,7 +1471,9 @@
         + (w.exampleKo ? '<div class="ex-ko ' + (isMasked ? 'masked-text' : '') + '">' + esc(w.exampleKo) + '</div>' : '')
         + '</div>';
     }
-    out += '</article>';
+
+    out += '<div class="word-origin num">' + originParts.map(p => '<span>' + esc(p) + '</span>').join('<span>·</span>') + '</div>'
+      + '</article>';
     return out;
   }
 
