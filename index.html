@@ -94,6 +94,26 @@
   .b-high { background: #dbeafe; color: #1d4ed8; }
   .b-mid { background: #fef3c7; color: #b45309; }
   .b-low { background: #fee2e2; color: #b91c1c; }
+  .b-err { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+  .b-exp { background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; }
+  .sub-sec { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border); }
+  .sub-title { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+  .chip-wrap { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 8px; font-size: 11px; font-weight: 600; }
+  .word-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 6px; }
+  .word-mini { background: #fff; border: 1px solid var(--border); border-radius: 9px; padding: 6px 8px; font-size: 12px; }
+  .word-mini b { display: block; font-size: 12.5px; color: var(--text); }
+  .word-mini span { font-size: 11px; color: var(--muted); }
+  .toggle-btn {
+    border: 1px solid var(--border); background: #fff; color: var(--accent);
+    border-radius: 8px; padding: 3px 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .info-box {
+    background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a;
+    border-radius: 10px; padding: 8px 10px; font-size: 11.5px; margin-bottom: 10px; line-height: 1.5;
+  }
+  .clickable-card { cursor: pointer; border-radius: 10px; padding: 10px 6px; margin: 0 -6px; transition: background .15s; }
+  .clickable-card:hover { background: #f8fafc; }
   .bar-item { margin-bottom: 10px; }
   .bar-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
   .bar-sub { font-size: 11px; color: var(--muted); }
@@ -142,9 +162,9 @@
 
 <script>
   const API_URL = 'https://script.google.com/macros/s/AKfycbwjRI6Hpey0bvmWxsYiJPk0qJxgpKSdMhtNmol8D0UZOFIx31v7XhMB_a39OPs_Ry8/exec';
-  const CACHE_KEY = 'eng_tutor_dash_cache_v1';
+  const CACHE_KEY = 'eng_tutor_dash_cache_v2';
 
-  let state = { year: null, month: null, data: null, selectedDate: null, tab: 'recent', search: '' };
+  let state = { year: null, month: null, data: null, selectedDate: null, tab: 'recent', search: '', showAllDayWords: false, expandedLogDate: null };
 
   // 캐시된 최근 화면이 있으면 즉시 표시 후 백그라운드 갱신
   try {
@@ -179,7 +199,8 @@
       state.month = res.month;
       state.data = res;
       if (!state.selectedDate || !state.selectedDate.startsWith(res.year + '-' + pad(res.month))) {
-        state.selectedDate = res.calendar[res.todayStr] ? res.todayStr : null;
+        const dates = Object.keys(res.calendar || {}).sort();
+        state.selectedDate = res.calendar[res.todayStr] ? res.todayStr : (dates.length ? dates[dates.length - 1] : null);
       }
       document.getElementById('updatedAt').textContent = res.summary.updatedAt;
       if (y === undefined && m === undefined) {
@@ -207,6 +228,17 @@
 
   function selectDate(dateStr) {
     state.selectedDate = dateStr;
+    state.showAllDayWords = false;
+    render();
+  }
+
+  function toggleDayWords() {
+    state.showAllDayWords = !state.showAllDayWords;
+    render();
+  }
+
+  function toggleLogDetail(dateStr) {
+    state.expandedLogDate = state.expandedLogDate === dateStr ? null : dateStr;
     render();
   }
 
@@ -270,16 +302,25 @@
     if (state.tab === 'recent') {
       if (!d.recentLogs.length) html += '<div class="empty-msg">아직 학습 기록이 없어요.</div>';
       else d.recentLogs.forEach(l => {
-        const quiz = l.quizTotal ? (' · 퀴즈 ' + l.quizCorrect + '/' + l.quizTotal) : '';
+        const quiz = l.quizTotal ? ('퀴즈 ' + l.quizCorrect + '/' + l.quizTotal) : '퀴즈 미응시';
+        const isOpen = state.expandedLogDate === l.date;
+        const metaLine = quiz + ' · 단어 ' + (l.wordCount || (l.words || []).length) + '개 · 문법 오류 ' + (l.errorCount || 0) + '건';
         html += '<div class="list-item">'
-          + '<div class="word-top"><b>' + esc(l.date) + ' · ' + esc(l.topic || '제목 없음') + '</b>'
-          + '<span>' + levelBadge(l.level) + ' ' + statusBadge(l.status) + '</span></div>'
-          + (l.good ? '<div class="detail-row">👍 ' + esc(l.good) + '</div>' : '')
-          + (l.improve ? '<div class="detail-row">🔧 ' + esc(l.improve) + '</div>' : '')
-          + (quiz ? '<div class="word-meta">' + quiz.slice(3) + '</div>' : '')
+          + '<div class="clickable-card" onclick="toggleLogDetail(\'' + esc(l.date) + '\')">'
+          + '  <div class="word-top"><b>' + esc(l.date) + ' · ' + esc(l.topic || '제목 없음') + '</b>'
+          + '  <span>' + levelBadge(l.level) + ' ' + statusBadge(l.status) + '</span></div>'
+          + '  <div class="word-meta" style="margin-top:4px;">' + metaLine + ' · <span style="color:var(--accent);font-weight:700;">' + (isOpen ? '접기 ▴' : '상세 보기 ▾') + '</span></div>'
+          + (l.good ? '  <div class="detail-row">👍 ' + esc(l.good) + '</div>' : '')
+          + (l.improve ? '  <div class="detail-row">🔧 ' + esc(l.improve) + '</div>' : '')
+          + '</div>'
+          + (isOpen ? buildExpandedDetailsHtml(l.grammars || [], l.words || [], true) : '')
           + '</div>';
       });
     } else if (state.tab === 'due') {
+      html += '<div class="info-box"><b>📌 복습 로직 안내</b><br/>'
+        + '• <b>미암기(0/5)</b>: 처음 등록된 단어 (다음날 복습 출제)<br/>'
+        + '• <b>복습중(1~4/5)</b>: 맞힐 때마다 <b>1→3→7→14→30일</b> 간격으로 연장<br/>'
+        + '• <b>암기완료(5/5)</b>: 5회 연속 정답 시 졸업 (틀리면 0단계로 리셋)</div>';
       if (!d.dueWords.length) html += '<div class="empty-msg">오늘 복습할 단어가 없어요 👍</div>';
       else d.dueWords.forEach(w => { html += wordItemHtml(w); });
     } else {
@@ -354,13 +395,50 @@
       return '<div class="detail-box"><div class="detail-date"><span>' + esc(state.selectedDate) + '</span><span class="badge b-none">기록 없음</span></div>'
         + '<div class="detail-row">제출된 학습 로그가 없습니다.</div></div>';
     }
-    const quiz = rec.quizTotal ? (rec.quizCorrect + '/' + rec.quizTotal) : '-';
+    const quiz = rec.quizTotal ? (rec.quizCorrect + '/' + rec.quizTotal + ' (' + Math.round((rec.quizCorrect / rec.quizTotal) * 100) + '%)') : '미응시';
+    const grams = rec.grammars || [];
+    const words = rec.words || [];
     return '<div class="detail-box">'
       + '<div class="detail-date"><span>' + esc(state.selectedDate) + ' · ' + esc(rec.topic || '학습 기록') + '</span><span>' + levelBadge(rec.level) + ' ' + statusBadge(rec.status) + '</span></div>'
-      + '<div class="detail-row">📝 형광펜 문장 ' + (rec.highlightCount ?? '-') + '개 · 퀴즈 ' + quiz + (rec.submittedAt ? ' · ' + rec.submittedAt + ' 기록' : '') + '</div>'
+      + '<div class="detail-row">📊 <b>객관 지표:</b> 퀴즈 ' + quiz + ' · 단어 ' + words.length + '개 · 형광펜 ' + (rec.highlightCount ?? '-') + '문장' + (rec.submittedAt ? ' · ' + rec.submittedAt : '') + '</div>'
       + (rec.good ? '<div class="detail-row">👍 <b>잘한 점:</b> ' + esc(rec.good) + '</div>' : '')
       + (rec.improve ? '<div class="detail-row">🔧 <b>보완점:</b> ' + esc(rec.improve) + '</div>' : '')
+      + buildExpandedDetailsHtml(grams, words, state.showAllDayWords, true)
       + '</div>';
+  }
+
+  function buildExpandedDetailsHtml(grams, words, showAllWords, allowToggle) {
+    let out = '';
+    // 문법 상세 (오류 먼저 표시)
+    if (grams && grams.length) {
+      const sorted = grams.slice().sort((a, b) => (b.type === '오류' ? 1 : 0) - (a.type === '오류' ? 1 : 0));
+      const errCnt = sorted.filter(g => g.type === '오류').length;
+      out += '<div class="sub-sec">'
+        + '<div class="sub-title"><span>📘 다룬 문법 (' + sorted.length + '건 · 오류 ' + errCnt + '건)</span></div>'
+        + '<div class="chip-wrap">';
+      sorted.forEach(g => {
+        const isErr = g.type === '오류';
+        const label = g.tag + (g.sub ? ' › ' + g.sub : '');
+        out += '<span class="chip ' + (isErr ? 'b-err' : 'b-exp') + '">' + (isErr ? '🔴 오류: ' : '⚪ ') + esc(label) + '</span>';
+      });
+      out += '</div></div>';
+    }
+    // 단어 상세
+    if (words && words.length) {
+      const limit = showAllWords ? words.length : Math.min(6, words.length);
+      out += '<div class="sub-sec">'
+        + '<div class="sub-title"><span>📝 이날 공부한 단어 (' + words.length + '개)</span>'
+        + (allowToggle && words.length > 6
+          ? '<button class="toggle-btn" onclick="toggleDayWords()">' + (showAllWords ? '접기 ▴' : '전체 ' + words.length + '개 보기 ▾') + '</button>'
+          : '')
+        + '</div><div class="word-grid">';
+      for (let i = 0; i < limit; i++) {
+        const w = words[i];
+        out += '<div class="word-mini"><b>' + esc(w.word) + '</b><span>' + esc(w.meaning) + ' · ' + esc(w.status) + '</span></div>';
+      }
+      out += '</div></div>';
+    }
+    return out;
   }
 
   function kpiCard(label, val, sub) {
