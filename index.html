@@ -629,6 +629,11 @@
     background: #dbeafe; color: #1e3a8a; font-weight: 700;
     padding: 1px 4px; border-radius: 4px;
   }
+  .hl-mistake {
+    background: #fee2e2; color: #991b1b; font-weight: 800;
+    padding: 1px 5px; border-radius: 5px;
+    text-decoration: underline; text-decoration-color: #f87171; text-underline-offset: 3px;
+  }
 
   .masked-text {
     color: transparent !important;
@@ -727,7 +732,7 @@
 
 <script>
   const API_URL = 'https://script.google.com/macros/s/AKfycbwjRI6Hpey0bvmWxsYiJPk0qJxgpKSdMhtNmol8D0UZOFIx31v7XhMB_a39OPs_Ry8/exec';
-  const CACHE_KEY = 'eng_tutor_dash_cache_v7';
+  const CACHE_KEY = 'eng_tutor_dash_cache_v8';
   const STAR_KEY = 'eng_tutor_starred_notes_v1';
   const TTS_RATE_KEY = 'eng_tutor_tts_rate_v1';
 
@@ -807,8 +812,16 @@
     return null;
   }
 
+  function stripMistakeMarks(raw) {
+    return String(raw || '').replace(/\[\[|\]\]/g, '');
+  }
+
+  function formatMistakeSentence(raw) {
+    return esc(raw).replace(/\[\[([^\]]+)\]\]/g, '<mark class="hl-mistake">$1</mark>');
+  }
+
   function cleanTtsText(raw) {
-    return String(raw || '')
+    return stripMistakeMarks(raw)
       .replace(/^\([^)]*[가-힣][^)]*\)\s*/g, '')
       .replace(/[“”]/g, '')
       .replace(/—/g, ', ')
@@ -1051,7 +1064,7 @@
     const label = note.tag + (note.sub ? ' > ' + note.sub : '');
     let prompt = '선생님! 전에 어려워했던 문장 다시 복습할래요.\n';
     prompt += '• 문법: [' + label + '] (' + note.date + ')\n';
-    if (note.sentence) prompt += '• 실제 문장: "' + note.sentence + '"\n';
+    if (note.sentence) prompt += '• 실제 문장: "' + stripMistakeMarks(note.sentence) + '"\n';
     if (note.reason) prompt += '• 어려워했던 포인트: ' + note.reason + '\n';
     prompt += '핵심 해결법 1줄로 다시 짚어주시고, 비슷한 구조의 짧은 중2 예문 2문제만 같이 연습해 주세요! 끝나면 캘린더 로그에 오답복습 결과도 기록해 주세요.';
     copyText(prompt, '[' + label + '] 문장 복습 문구가 복사되었습니다');
@@ -1064,7 +1077,7 @@
     const ex = pat && pat.latestExample;
     let prompt = '선생님! 오답 복습할래요.\n';
     prompt += '• 복습할 문법: [' + label + ']\n';
-    if (ex && ex.sentence) prompt += '• 전에 틀렸던 문장: "' + ex.sentence + '"\n';
+    if (ex && ex.sentence) prompt += '• 전에 틀렸던 문장: "' + stripMistakeMarks(ex.sentence) + '"\n';
     if (ex && ex.reason) prompt += '• 어려워했던 포인트: ' + ex.reason + '\n';
     prompt += '핵심 포인트 1줄로 다시 짚어주시고, 비슷한 난이도의 중2 예문 2문제만 같이 연습해 주세요! 끝나면 캘린더 로그에 오답복습 결과도 기록해 주세요.';
     copyText(prompt, '[' + label + '] 복습 문구가 복사되었습니다');
@@ -1082,7 +1095,7 @@
       const label = p.tag + (p.sub ? ' > ' + p.sub : '');
       const ex = p.latestExample;
       prompt += (idx + 1) + '. [' + label + '] (' + cleanStatusText(p.status) + ')';
-      if (ex && ex.sentence) prompt += ' — 실제 문장: "' + ex.sentence + '"';
+      if (ex && ex.sentence) prompt += ' — 실제 문장: "' + stripMistakeMarks(ex.sentence) + '"';
       if (ex && ex.reason) prompt += ' / 어려워했던 포인트: ' + ex.reason;
       prompt += '\n';
     });
@@ -1215,7 +1228,7 @@
         + '  ' + statusBadgeMistake(topNote.status, topNote.passes, topNote.requiredPasses)
         + '</div>';
       if (topNote.sentence) {
-        out += '<div class="sentence-quote"><span class="q-meta">해석이 어려웠던 실제 문장</span><span class="q-text">“' + esc(topNote.sentence) + '”</span></div>';
+        out += '<div class="sentence-quote"><span class="q-meta">해석이 어려웠던 실제 문장 (붉은 표시 = 핵심 막힌 부분)</span><span class="q-text">“' + formatMistakeSentence(topNote.sentence) + '”</span></div>';
       }
       out += '<div class="kv-list">'
         + '<div class="kv-row"><span class="kv-key">어려운 포인트</span><span class="kv-val">' + esc(topNote.reason) + '</span></div>'
@@ -1434,7 +1447,7 @@
         if (g.sentence || g.reason || g.tip) {
           const label = g.tag + (g.sub ? ' › ' + g.sub : '');
           out += '<div class="stack-md" style="margin-top:14px;">'
-            + (g.sentence ? '<div class="sentence-quote"><span class="q-meta">이날 해석이 어려웠던 문장 · ' + esc(label) + '</span><span class="q-text">“' + esc(g.sentence) + '”</span></div>' : '')
+            + (g.sentence ? '<div class="sentence-quote"><span class="q-meta">이날 해석이 어려웠던 문장 · ' + esc(label) + '</span><span class="q-text">“' + formatMistakeSentence(g.sentence) + '”</span></div>' : '')
             + '<div class="kv-list">'
             + (g.reason ? '<div class="kv-row"><span class="kv-key">어려운 포인트</span><span class="kv-val">' + esc(g.reason) + '</span></div>' : '')
             + (g.tip ? '<div class="kv-row"><span class="kv-key">해결 방법</span><span class="kv-val">' + esc(g.tip) + '</span></div>' : '')
@@ -1556,7 +1569,7 @@
         + '  ' + statusBadgeMistake(p.status, p.passes, p.requiredPasses)
         + '</div>';
       if (ex && ex.sentence) {
-        out += '<div class="sentence-quote"><span class="q-meta num">최근 실제 문장 · ' + esc(ex.date) + '</span><span class="q-text">“' + esc(ex.sentence) + '”</span></div>';
+        out += '<div class="sentence-quote"><span class="q-meta num">최근 실제 문장 · ' + esc(ex.date) + '</span><span class="q-text">“' + formatMistakeSentence(ex.sentence) + '”</span></div>';
       }
       out += '<div class="prescription-strip">'
         + '<strong>빨간펜 독해 습관 처방:</strong> ' + esc(p.guideHabit) + '<br/>'
@@ -1613,10 +1626,10 @@
         + '  </div>'
         + '</div>'
         + (n.sentence
-          ? '<div class="sentence-quote"><div class="quote-head"><span class="q-meta">해석이 어려웠던 실제 문장</span>'
+          ? '<div class="sentence-quote"><div class="quote-head"><span class="q-meta">해석이 어려웠던 실제 문장 (붉은 표시 = 막힌 핵심 구간)</span>'
             + '<button class="btn-tts ' + (state.speakingId === 'note_' + nid ? 'speaking' : '') + '" data-tts-id="' + esc(regTts('note_' + nid, n.sentence)) + '" data-tts-label="문장 듣기" onclick="speakById(\'' + escJs('note_' + nid) + '\', event)">'
             + (state.speakingId === 'note_' + nid ? ICONS.stop + '<span>중지</span>' : ICONS.volume + '<span>문장 듣기</span>')
-            + '</button></div><span class="q-text">“' + esc(n.sentence) + '”</span></div>'
+            + '</button></div><span class="q-text">“' + formatMistakeSentence(n.sentence) + '”</span></div>'
           : '')
         + '<div class="kv-list">'
         + '  <div class="kv-row"><span class="kv-key">어려운 포인트</span><span class="kv-val">' + esc(n.reason) + '</span></div>'
